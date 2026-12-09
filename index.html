@@ -1,0 +1,2752 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1422">
+  <meta name="description" content="منشی؛ دفتر کار هوشمند وکیل">
+  <title>منشی</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <style>
+@import url('https://cdn.jsdelivr.net/npm/vazirmatn@33.0.3/Vazirmatn-font-face.css');
+
+:root {
+  --bg: #0b1422; --bg2: #101c2e; --card: #14233a; --card2: #1a2c47; --line: #24395a;
+  --text: #ecebe6; --muted: #9aa7ba; --gold: #c9a45c; --gold2: #e3c58a; --goldbg: rgba(201,164,92,.12);
+  --danger: #e0645c; --warn: #e3a64a; --info: #6aa5d8; --good: #5fb98a;
+  --personal: #6fbf9f; --personalbg: rgba(111,191,159,.12);
+  --r: 16px; --shadow: 0 8px 24px rgba(0,0,0,.25);
+  --font: 'Vazirmatn', Tahoma, sans-serif;
+}
+[data-theme="light"] {
+  --bg: #f5f2ea; --bg2: #ece7db; --card: #fffdf8; --card2: #f6f1e5; --line: #e1d8c4;
+  --text: #1b2433; --muted: #6b7486; --gold: #a9853e; --gold2: #8a6a2c; --goldbg: rgba(169,133,62,.1);
+  --shadow: 0 6px 18px rgba(60,50,30,.08);
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); font-size: 15px; line-height: 1.75; }
+body { min-height: 100vh; }
+button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+a { color: var(--gold2); text-decoration: none; }
+h1, h2, h3 { margin: 0; font-weight: 700; line-height: 1.5; }
+h1 { font-size: 1.35rem; } h2 { font-size: 1.1rem; } h3 { font-size: 1rem; }
+.muted { color: var(--muted); } .small { font-size: .85rem; } .gold { color: var(--gold); }
+.hidden { display: none !important; }
+
+/* ---------- قفل ---------- */
+.lock { min-height: 100vh; display: grid; place-items: center; padding: 24px;
+  background: radial-gradient(1200px 600px at 50% -10%, #1d3354 0%, var(--bg) 60%); }
+.lock-card { width: 100%; max-width: 380px; text-align: center; }
+.emblem { width: 92px; height: 92px; margin: 0 auto 14px; }
+.lock h1 { font-size: 1.6rem; letter-spacing: .5px; }
+.lock .sub { color: var(--muted); margin-bottom: 26px; }
+
+/* ---------- چارچوب ---------- */
+.app { max-width: 1100px; margin: 0 auto; padding: 0 14px 110px; }
+.topbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 10px; padding: 12px 2px;
+  background: linear-gradient(var(--bg) 70%, transparent); }
+.brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 1.1rem; }
+.brand svg { width: 30px; height: 30px; }
+.spacer { flex: 1; }
+.seg { display: flex; background: var(--bg2); border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
+.seg button { border: 0; background: transparent; padding: 6px 14px; border-radius: 999px; cursor: pointer; color: var(--muted); font-weight: 600; }
+.seg button.on { background: var(--gold); color: #1a1408; }
+.seg button.on.p { background: var(--personal); color: #08201a; }
+.iconbtn { width: 38px; height: 38px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); display: grid; place-items: center; cursor: pointer; font-size: 1.05rem; }
+.sync-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); display: inline-block; }
+.sync-dot.ok { background: var(--good); } .sync-dot.running { background: var(--gold); animation: pulse 1s infinite; } .sync-dot.err { background: var(--danger); }
+@keyframes pulse { 50% { opacity: .3; } }
+
+/* ---------- ناوبری پایین ---------- */
+.bottomnav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 30; display: flex; justify-content: center;
+  padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); background: rgba(11,20,34,.92); backdrop-filter: blur(12px); border-top: 1px solid var(--line); }
+[data-theme="light"] .bottomnav { background: rgba(245,242,234,.94); }
+.bottomnav .in { display: flex; width: 100%; max-width: 560px; justify-content: space-between; align-items: center; }
+.nav-i { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: .72rem; color: var(--muted); background: none; border: 0; cursor: pointer; padding: 4px 0; }
+.nav-i .ic { font-size: 1.25rem; line-height: 1; }
+.nav-i.on { color: var(--gold2); }
+.fab { width: 60px; height: 60px; margin-top: -26px; border-radius: 20px; border: 0; cursor: pointer; font-size: 1.6rem;
+  background: linear-gradient(145deg, var(--gold2), var(--gold)); color: #1a1408; box-shadow: 0 10px 24px rgba(201,164,92,.35); }
+
+/* ---------- کارت‌ها ---------- */
+.grid { display: grid; gap: 12px; }
+@media (min-width: 820px) { .grid.two { grid-template-columns: 1.3fr 1fr; } .grid.three { grid-template-columns: repeat(3, 1fr); } }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; box-shadow: var(--shadow); }
+.card h2 { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.card h2 .act { margin-inline-start: auto; font-size: .82rem; font-weight: 500; }
+.hero { background: linear-gradient(135deg, #1c3150, #12213a); border-color: #2c4670; position: relative; overflow: hidden; }
+[data-theme="light"] .hero { background: linear-gradient(135deg, #fff8e8, #f4ead2); border-color: #e6d6b0; }
+.hero.p { background: linear-gradient(135deg, #173d38, #11262a); border-color: #23584f; }
+[data-theme="light"] .hero.p { background: linear-gradient(135deg, #eef8f2, #dcefe6); border-color: #bfe0cf; }
+.hero .date { color: var(--gold2); font-weight: 600; font-size: .9rem; }
+.hero.p .date { color: var(--personal); }
+.hero p { margin: 6px 0 0; }
+.hero .scale { position: absolute; left: -10px; bottom: -14px; width: 120px; opacity: .08; }
+
+.quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.quick button { background: var(--card2); border: 1px solid var(--line); border-radius: 14px; padding: 10px 4px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: .78rem; }
+.quick button .ic { font-size: 1.35rem; }
+
+.stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+.stat { background: var(--card2); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; }
+.stat .v { font-size: 1.25rem; font-weight: 800; }
+.stat .l { color: var(--muted); font-size: .78rem; }
+
+/* ---------- فهرست‌ها ---------- */
+.list { display: flex; flex-direction: column; }
+.item { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-bottom: 1px dashed var(--line); cursor: pointer; }
+.item:last-child { border-bottom: 0; }
+.item .when { min-width: 54px; text-align: center; font-weight: 700; color: var(--gold2); font-size: .9rem; }
+.item .body { flex: 1; min-width: 0; }
+.item .t { font-weight: 600; }
+.item .s { color: var(--muted); font-size: .82rem; }
+.pill { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: .74rem; background: var(--goldbg); color: var(--gold2); border: 1px solid transparent; }
+.pill.danger { background: rgba(224,100,92,.15); color: var(--danger); } .pill.warn { background: rgba(227,166,74,.15); color: var(--warn); }
+.pill.good { background: rgba(95,185,138,.15); color: var(--good); } .pill.info { background: rgba(106,165,216,.15); color: var(--info); }
+.empty { color: var(--muted); text-align: center; padding: 18px 6px; font-size: .9rem; }
+
+.insight { display: flex; gap: 10px; padding: 10px 12px; border-radius: 12px; margin-bottom: 8px; background: var(--card2); border-inline-start: 3px solid var(--info); }
+.insight.danger { border-color: var(--danger); } .insight.warn { border-color: var(--warn); } .insight.good { border-color: var(--good); }
+.insight .ic { font-size: 1.15rem; }
+.insight .tx { flex: 1; font-size: .9rem; }
+.insight .ops { display: flex; gap: 6px; margin-top: 6px; }
+.insight .x { background: none; border: 0; color: var(--muted); cursor: pointer; font-size: 1rem; }
+
+.dl { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px dashed var(--line); cursor: pointer; }
+.dl:last-child { border: 0; }
+.dl .count { width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; text-align: center; line-height: 1.1; font-weight: 800; background: var(--goldbg); color: var(--gold2); }
+.dl .count small { display: block; font-size: .65rem; font-weight: 500; }
+.dl.critical .count, .dl.overdue .count { background: rgba(224,100,92,.16); color: var(--danger); }
+.dl.soon .count { background: rgba(227,166,74,.16); color: var(--warn); }
+
+/* ---------- دکمه و فرم ---------- */
+.btn { border: 1px solid var(--line); background: var(--card2); border-radius: 12px; padding: 8px 14px; cursor: pointer; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+.btn.gold { background: linear-gradient(145deg, var(--gold2), var(--gold)); border-color: var(--gold); color: #1a1408; }
+.btn.green { background: var(--personal); border-color: var(--personal); color: #08201a; }
+.btn.ghost { background: transparent; }
+.btn.sm { padding: 4px 10px; font-size: .82rem; border-radius: 10px; }
+.btn.block { width: 100%; justify-content: center; padding: 12px; }
+.btn:disabled { opacity: .5; cursor: default; }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+.field label { font-size: .82rem; color: var(--muted); }
+.input, select.input, textarea.input { width: 100%; background: var(--bg2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; outline: none; }
+.input:focus { border-color: var(--gold); }
+textarea.input { min-height: 90px; resize: vertical; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.check { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+
+/* ---------- برگه‌ی پایین و پیام ---------- */
+.overlay { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.5); display: flex; align-items: flex-end; justify-content: center; animation: fade .15s; }
+@media (min-width: 720px) { .overlay { align-items: center; } }
+.sheet { width: 100%; max-width: 560px; max-height: 92vh; overflow: auto; background: var(--card); border: 1px solid var(--line); border-radius: 22px 22px 0 0; padding: 18px 18px calc(18px + env(safe-area-inset-bottom)); animation: up .2s; }
+@media (min-width: 720px) { .sheet { border-radius: 22px; } }
+.sheet .hd { display: flex; align-items: center; margin-bottom: 12px; }
+.sheet .hd h2 { flex: 1; }
+@keyframes up { from { transform: translateY(30px); opacity: 0; } }
+@keyframes fade { from { opacity: 0; } }
+.toast { position: fixed; bottom: 96px; left: 50%; transform: translateX(-50%); z-index: 80; background: var(--card2); border: 1px solid var(--gold); padding: 10px 18px; border-radius: 14px; box-shadow: var(--shadow); max-width: 90vw; animation: up .2s; }
+
+/* ---------- تقویم ---------- */
+.cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.cal .h { text-align: center; color: var(--muted); font-size: .75rem; }
+.cal .d { aspect-ratio: 1; border-radius: 10px; background: var(--card2); border: 1px solid transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; font-weight: 600; position: relative; }
+.cal .d.off { color: var(--danger); }
+.cal .d.today { border-color: var(--gold); }
+.cal .d.sel { background: var(--gold); color: #1a1408; }
+.cal .d .dots { display: flex; gap: 2px; position: absolute; bottom: 5px; }
+.cal .d .dots i { width: 5px; height: 5px; border-radius: 50%; background: var(--gold); }
+.cal .d .dots i.x { background: var(--danger); } .cal .d .dots i.p { background: var(--personal); }
+
+/* ---------- گفتگو ---------- */
+.chat { display: flex; flex-direction: column; height: calc(100vh - 190px); }
+.msgs { flex: 1; overflow: auto; padding: 6px 2px; display: flex; flex-direction: column; gap: 10px; }
+.msg { max-width: 86%; padding: 10px 14px; border-radius: 16px; white-space: pre-wrap; }
+.msg.me { align-self: flex-start; background: var(--gold); color: #1a1408; border-bottom-right-radius: 4px; }
+.msg.ai { align-self: flex-end; background: var(--card2); border: 1px solid var(--line); border-bottom-left-radius: 4px; }
+.proposals { align-self: flex-end; width: 90%; }
+.prop { display: flex; align-items: center; gap: 8px; background: var(--goldbg); border: 1px dashed var(--gold); border-radius: 12px; padding: 8px 10px; margin-top: 6px; font-size: .88rem; }
+.prop .d { flex: 1; }
+.composer { display: flex; gap: 8px; padding-top: 8px; align-items: flex-end; }
+.composer textarea { flex: 1; min-height: 46px; max-height: 140px; }
+.mic.on { background: var(--danger); color: #fff; border-color: var(--danger); animation: pulse 1s infinite; }
+
+.bars { display: flex; align-items: flex-end; gap: 6px; height: 90px; padding-top: 6px; }
+.bars .b { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: .68rem; color: var(--muted); height: 100%; justify-content: flex-end; }
+.bars .b i { width: 100%; max-width: 26px; border-radius: 6px 6px 3px 3px; background: var(--personal); min-height: 3px; }
+.bars.gold .b i { background: var(--gold); }
+.thumb { width: 64px; height: 64px; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); }
+.tabs { display: flex; gap: 6px; overflow-x: auto; margin: 6px 0 12px; padding-bottom: 2px; }
+.tabs button { white-space: nowrap; border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 5px 14px; cursor: pointer; color: var(--muted); }
+.tabs button.on { color: var(--gold2); border-color: var(--gold); background: var(--goldbg); }
+.progress { height: 6px; border-radius: 6px; background: var(--bg2); overflow: hidden; }
+.progress i { display: block; height: 100%; background: var(--personal); }
+.section-title { display: flex; align-items: center; gap: 8px; margin: 18px 2px 8px; color: var(--muted); font-size: .85rem; }
+.section-title::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+
+</style>
+</head>
+<body>
+  <noscript>برای اجرای برنامه، جاوااسکریپت را فعال کنید.</noscript>
+  <!-- ترتیب بارگذاری: هسته ← بخش وکالتی و شخصی ← رابط کاربری ← راه‌انداز -->
+  <script>/* js/core/app.js */
+/* هسته‌ی برنامه: فضای نام، رویدادها و ابزارهای مشترک
+   هر ماژول خود را در App ثبت می‌کند تا افزودن یا جایگزینی ماژول‌ها بدون دست زدن به بقیه ممکن باشد. */
+window.App = window.App || {};
+(function (A) {
+  A.version = '1.0.0';
+  const listeners = {};
+  A.on = (ev, fn) => { (listeners[ev] = listeners[ev] || []).push(fn); return () => A.off(ev, fn); };
+  A.off = (ev, fn) => { listeners[ev] = (listeners[ev] || []).filter(f => f !== fn); };
+  A.emit = (ev, data) => (listeners[ev] || []).slice().forEach(f => { try { f(data); } catch (e) { console.error(ev, e); } });
+  A.uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  A.sleep = ms => new Promise(r => setTimeout(r, ms));
+  A.debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
+  A.esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  A.clone = o => JSON.parse(JSON.stringify(o));
+})(window.App);
+
+</script>
+  <script>/* js/core/config.js */
+/* تنظیمات پایه. مقادیری که کاربر از داخل برنامه عوض می‌کند در بخش تنظیمات ذخیره می‌شوند
+   و این فایل فقط مقدار پیش‌فرض است. */
+App.config = {
+  appName: 'منشی',
+  // فقط این حساب گوگل اجازه‌ی ورود دارد
+  allowedEmail: 'alijanaki68@gmail.com',
+  // شناسه‌ی OAuth که از Google Cloud Console گرفته می‌شود (راهنما را ببینید)
+  googleClientId: '',
+  googleScopes: [
+    'openid', 'email',
+    'https://www.googleapis.com/auth/drive.appdata',
+    'https://www.googleapis.com/auth/calendar.events'
+  ].join(' '),
+  driveFile: 'monshi-db.enc',
+  monitorPrefix: 'monitor-',
+  timeZone: 'Asia/Tehran',
+
+  ai: {
+    endpoint: 'https://api.anthropic.com/v1/messages',
+    version: '2023-06-01',
+    models: [
+      { id: 'claude-sonnet-5-5', label: 'Sonnet (متعادل، پیشنهادی)' },
+      { id: 'claude-opus-5-5', label: 'Opus (دقیق‌ترین)' },
+      { id: 'claude-haiku-5-5', label: 'Haiku (سریع و ارزان)' }
+    ],
+    defaultModel: 'claude-sonnet-5-5'
+  },
+
+  // یادآوری‌های تقویم گوگل (دقیقه پیش از موعد، حداکثر ۵ مورد)
+  reminders: {
+    deadline: [10080, 4320, 1440, 120],
+    hearing: [2880, 1440, 120],
+    meeting: [1440, 60],
+    personal: [30]
+  },
+
+  autoLockMinutes: 15,
+  staleCaseDays: 30,
+  ocr: {
+    script: 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js',
+    langs: 'fas+eng'
+  }
+};
+
+</script>
+  <script>/* js/core/jalali.js */
+/* تقویم شمسی: تبدیل، قالب‌بندی و محاسبه‌ی روزها
+   تاریخ‌ها در داده‌ها به شکل میلادی ISO (YYYY-MM-DD) نگه داشته می‌شوند و فقط در نمایش شمسی می‌شوند. */
+(function (A) {
+  const div = (a, b) => ~~(a / b), mod = (a, b) => a - ~~(a / b) * b;
+  const breaks = [-61, 9, 38, 199, 426, 686, 756, 818, 1111, 1181, 1210, 1635, 2060, 2097, 2192, 2262, 2324, 2394, 2456, 3178];
+
+  function jalCal(jy) {
+    let gy = jy + 621, leapJ = -14, jp = breaks[0], jm, jump = 0, leap, leapG, march, n, i;
+    for (i = 1; i < breaks.length; i++) {
+      jm = breaks[i]; jump = jm - jp;
+      if (jy < jm) break;
+      leapJ = leapJ + div(jump, 33) * 8 + div(mod(jump, 33), 4);
+      jp = jm;
+    }
+    n = jy - jp;
+    leapJ = leapJ + div(n, 33) * 8 + div(mod(n, 33) + 3, 4);
+    if (mod(jump, 33) === 4 && jump - n === 4) leapJ += 1;
+    leapG = div(gy, 4) - div((div(gy, 100) + 1) * 3, 4) - 150;
+    march = 20 + leapJ - leapG;
+    if (jump - n < 6) n = n - jump + div(jump + 4, 33) * 33;
+    leap = mod(mod(n + 1, 33) - 1, 4);
+    if (leap === -1) leap = 4;
+    return { leap, gy, march };
+  }
+  function g2d(gy, gm, gd) {
+    let d = div((gy + div(gm - 8, 6) + 100100) * 1461, 4) + div(153 * mod(gm + 9, 12) + 2, 5) + gd - 34840408;
+    return d - div(div(gy + 100100 + div(gm - 8, 6), 100) * 3, 4) + 752;
+  }
+  function d2g(jdn) {
+    let j = 4 * jdn + 139361631;
+    j = j + div(div(4 * jdn + 183187720, 146097) * 3, 4) * 4 - 3908;
+    const i = div(mod(j, 1461), 4) * 5 + 308;
+    const gd = div(mod(i, 153), 5) + 1, gm = mod(div(i, 153), 12) + 1;
+    return { gy: div(j, 1461) - 100100 + div(8 - gm, 6), gm, gd };
+  }
+  function j2d(jy, jm, jd) { const r = jalCal(jy); return g2d(r.gy, 3, r.march) + (jm - 1) * 31 - div(jm, 7) * (jm - 7) + jd - 1; }
+  function d2j(jdn) {
+    const gy = d2g(jdn).gy; let jy = gy - 621; const r = jalCal(jy);
+    let k = jdn - g2d(gy, 3, r.march), jm, jd;
+    if (k >= 0) {
+      if (k <= 185) { jm = 1 + div(k, 31); jd = mod(k, 31) + 1; return { jy, jm, jd }; }
+      k -= 186;
+    } else { jy -= 1; k += 179; if (r.leap === 1) k += 1; }
+    jm = 7 + div(k, 30); jd = mod(k, 30) + 1;
+    return { jy, jm, jd };
+  }
+
+  const pad = n => String(n).padStart(2, '0');
+  const FA = '۰۱۲۳۴۵۶۷۸۹', AR = '٠١٢٣٤٥٦٧٨٩';
+  const months = ['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور', 'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'];
+  const weekdays = ['یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنجشنبه', 'جمعه', 'شنبه']; // بر پایه‌ی getUTCDay
+
+  const J = {
+    months, weekdays,
+    toFa: s => String(s).replace(/\d/g, d => FA[d]),
+    toEn: s => String(s == null ? '' : s).replace(/[۰-۹]/g, d => FA.indexOf(d)).replace(/[٠-٩]/g, d => AR.indexOf(d)),
+    isoToJdn(iso) { const [y, m, d] = iso.split('-').map(Number); return g2d(y, m, d); },
+    jdnToIso(jdn) { const g = d2g(jdn); return `${g.gy}-${pad(g.gm)}-${pad(g.gd)}`; },
+    isoToJ(iso) { return d2j(J.isoToJdn(iso)); },
+    jToIso(jy, jm, jd) { return J.jdnToIso(j2d(jy, jm, jd)); },
+    monthLength(jy, jm) { return jm <= 6 ? 31 : jm <= 11 ? 30 : (jalCal(jy).leap === 0 ? 30 : 29); },
+    today() { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; },
+    nowTime() { const d = new Date(); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; },
+    addDays(iso, n) { return J.jdnToIso(J.isoToJdn(iso) + n); },
+    diffDays(a, b) { return J.isoToJdn(b) - J.isoToJdn(a); },
+    weekday(iso) { const [y, m, d] = iso.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)).getUTCDay(); },
+    weekdayName(iso) { return weekdays[J.weekday(iso)]; },
+    // قالب‌ها: short = ۱۴۰۵/۰۹/۱۹ ، long = جمعه ۱۹ آذر ۱۴۰۵
+    format(iso, style = 'short') {
+      if (!iso) return '';
+      const j = J.isoToJ(iso);
+      if (style === 'long') return J.toFa(`${J.weekdayName(iso)} ${j.jd} ${months[j.jm - 1]} ${j.jy}`);
+      if (style === 'day') return J.toFa(`${j.jd} ${months[j.jm - 1]}`);
+      return J.toFa(`${j.jy}/${pad(j.jm)}/${pad(j.jd)}`);
+    },
+    // ورودی شمسی آزاد مثل ۱۴۰۵/۹/۱۹ یا 1405-09-19
+    parse(str) {
+      const s = J.toEn(str).trim().match(/^(1[34]\d{2})\s*[\/\-\.]\s*(\d{1,2})\s*[\/\-\.]\s*(\d{1,2})$/);
+      if (!s) return null;
+      const jy = +s[1], jm = +s[2], jd = +s[3];
+      if (jm < 1 || jm > 12 || jd < 1 || jd > J.monthLength(jy, jm)) return null;
+      return J.jToIso(jy, jm, jd);
+    },
+    relative(iso) {
+      const d = J.diffDays(J.today(), iso);
+      if (d === 0) return 'امروز'; if (d === 1) return 'فردا'; if (d === -1) return 'دیروز';
+      if (d === 2) return 'پس‌فردا';
+      return d > 0 ? J.toFa(`${d} روز دیگر`) : J.toFa(`${-d} روز پیش`);
+    },
+    time(t) { return t ? J.toFa(t) : ''; }
+  };
+  A.J = J;
+})(window.App);
+
+</script>
+  <script>/* js/core/crypto.js */
+/* رمزنگاری داده‌ها با رمز ثابت کاربر: کلید با PBKDF2 ساخته می‌شود و داده با AES-GCM رمز می‌شود.
+   رمز هرگز ذخیره نمی‌شود و بدون آن داده‌های Drive و دستگاه خواندنی نیست. */
+(function (A) {
+  const enc = new TextEncoder(), dec = new TextDecoder();
+  const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+  const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const ITER = 250000;
+
+  async function deriveKey(password, saltB64) {
+    const base = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt: unb64(saltB64), iterations: ITER, hash: 'SHA-256' },
+      base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  }
+  function newSalt() { return b64(crypto.getRandomValues(new Uint8Array(16))); }
+
+  // بسته‌ی رمز شده: { v, salt, iv, ct }
+  async function seal(obj, key, salt) {
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const data = enc.encode(JSON.stringify(obj));
+    const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, data);
+    return { v: 1, salt, iv: b64(iv), ct: b64(ct) };
+  }
+  async function open(pack, key) {
+    const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(pack.iv) }, key, unb64(pack.ct));
+    return JSON.parse(dec.decode(pt));
+  }
+  A.Crypto = { deriveKey, newSalt, seal, open };
+})(window.App);
+
+</script>
+  <script>/* js/core/store.js */
+/* انبار داده: همه‌ی اطلاعات در حافظه نگه داشته می‌شود، رمز شده در IndexedDB ذخیره می‌شود
+   و برای هماهنگی دستگاه‌ها رکوردها بر پایه‌ی updatedAt ادغام می‌شوند. حذف به شکل «نشانه‌ی حذف» است تا
+   در دستگاه‌های دیگر هم اعمال شود. برای افزودن نوع داده‌ی تازه کافی است نام آن به COLLECTIONS اضافه شود. */
+(function (A) {
+  const COLLECTIONS = [
+    // وکالتی
+    'cases', 'clients', 'events', 'deadlines', 'tasks', 'documents', 'notes', 'consultations', 'finance',
+    // شخصی
+    'sleep', 'meals', 'workouts', 'metrics', 'meds', 'habits', 'habitLogs', 'usage',
+    // سامانه
+    'settings', 'dismissed'
+  ];
+
+  // ---- IndexedDB کوچک ----
+  const IDB = {
+    db: null,
+    open() {
+      if (this.db) return Promise.resolve(this.db);
+      return new Promise((res, rej) => {
+        const r = indexedDB.open('monshi', 1);
+        r.onupgradeneeded = () => r.result.createObjectStore('kv');
+        r.onsuccess = () => { this.db = r.result; res(this.db); };
+        r.onerror = () => rej(r.error);
+      });
+    },
+    async get(k) { const db = await this.open(); return new Promise((res, rej) => { const t = db.transaction('kv').objectStore('kv').get(k); t.onsuccess = () => res(t.result); t.onerror = () => rej(t.error); }); },
+    async set(k, v) { const db = await this.open(); return new Promise((res, rej) => { const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = () => res(); t.onerror = () => rej(t.error); }); },
+    async del(k) { const db = await this.open(); return new Promise(res => { const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').delete(k); t.oncomplete = () => res(); }); }
+  };
+
+  const S = {
+    COLLECTIONS, IDB,
+    data: null, key: null, salt: null, unlocked: false,
+
+    empty() { const d = {}; COLLECTIONS.forEach(c => d[c] = {}); return d; },
+    async hasVault() { return !!(await IDB.get('vault')); },
+
+    async create(password) {
+      this.salt = A.Crypto.newSalt();
+      this.key = await A.Crypto.deriveKey(password, this.salt);
+      this.data = this.empty();
+      this.unlocked = true;
+      await this.persistNow();
+      A.emit('unlocked');
+    },
+    async unlock(password) {
+      const pack = await IDB.get('vault');
+      if (!pack) throw new Error('no-vault');
+      const key = await A.Crypto.deriveKey(password, pack.salt);
+      let data;
+      try { data = await A.Crypto.open(pack, key); } catch (e) { throw new Error('bad-password'); }
+      this.key = key; this.salt = pack.salt; this.data = Object.assign(this.empty(), data); this.unlocked = true;
+      A.emit('unlocked');
+    },
+    // بازکردن بسته‌ای که از Drive آمده (دستگاه تازه)
+    async adoptPack(pack, password) {
+      const key = await A.Crypto.deriveKey(password, pack.salt);
+      let data;
+      try { data = await A.Crypto.open(pack, key); } catch (e) { throw new Error('bad-password'); }
+      this.key = key; this.salt = pack.salt; this.data = Object.assign(this.empty(), data); this.unlocked = true;
+      await this.persistNow();
+      A.emit('unlocked');
+    },
+    lock() { this.key = null; this.data = null; this.unlocked = false; A.emit('locked'); },
+    async changePassword(oldPw, newPw) {
+      const test = await A.Crypto.deriveKey(oldPw, this.salt);
+      const pack = await IDB.get('vault');
+      try { await A.Crypto.open(pack, test); } catch (e) { throw new Error('bad-password'); }
+      this.salt = A.Crypto.newSalt();
+      this.key = await A.Crypto.deriveKey(newPw, this.salt);
+      await this.persistNow();
+      A.emit('password-changed');
+    },
+    async pack() { return A.Crypto.seal(this.data, this.key, this.salt); },
+    async persistNow() { if (!this.unlocked) return; await IDB.set('vault', await this.pack()); },
+    _persist: null,
+    touch() {
+      if (!this._persist) this._persist = A.debounce(() => this.persistNow().then(() => A.emit('persisted')), 400);
+      this._persist();
+      A.emit('change');
+    },
+
+    // ---- دسترسی به رکوردها ----
+    all(col, filter) {
+      const items = Object.values((this.data && this.data[col]) || {}).filter(r => !r._deleted);
+      return filter ? items.filter(filter) : items;
+    },
+    get(col, id) { const r = this.data && this.data[col] && this.data[col][id]; return r && !r._deleted ? r : null; },
+    put(col, rec, opts = {}) {
+      if (!this.data[col]) this.data[col] = {};
+      const now = Date.now();
+      const old = rec.id && this.data[col][rec.id];
+      const r = Object.assign({}, old || {}, rec);
+      if (!r.id) r.id = A.uid();
+      if (!r.createdAt) r.createdAt = now;
+      r.updatedAt = now;
+      this.data[col][r.id] = r;
+      if (!opts.silent) this.touch();
+      A.emit('put:' + col, r);
+      return r;
+    },
+    remove(col, id) {
+      const r = this.data[col] && this.data[col][id];
+      if (!r) return;
+      this.data[col][id] = { id, _deleted: true, updatedAt: Date.now(), calId: r.calId };
+      this.touch();
+    },
+
+    // ---- تنظیمات ----
+    setting(k, def) { const r = this.get('settings', k); return r ? r.value : def; },
+    setSetting(k, value) { this.put('settings', { id: k, value }); },
+
+    // ---- ادغام با داده‌ی دستگاه دیگر ----
+    merge(remote) {
+      let changed = 0;
+      COLLECTIONS.forEach(c => {
+        const R = (remote && remote[c]) || {}, L = this.data[c] = this.data[c] || {};
+        Object.keys(R).forEach(id => {
+          if (!L[id] || (R[id].updatedAt || 0) > (L[id].updatedAt || 0)) { L[id] = R[id]; changed++; }
+        });
+      });
+      if (changed) { this.persistNow(); A.emit('change'); }
+      return changed;
+    },
+
+    // پشتیبان بدون رمز (برای خروجی دستی)
+    exportPlain() { return JSON.stringify({ app: 'monshi', version: A.version, at: Date.now(), data: this.data }); },
+    importPlain(json) { const o = JSON.parse(json); return this.merge(o.data || o); },
+    async wipe() { await IDB.del('vault'); this.lock(); }
+  };
+  A.Store = S;
+})(window.App);
+
+</script>
+  <script>/* js/core/google.js */
+/* ورود با گوگل و دریافت دسترسی به Drive و Calendar
+   فقط حسابی که در config.allowedEmail آمده پذیرفته می‌شود. توکن فقط در حافظه نگه داشته می‌شود. */
+(function (A) {
+  const G = {
+    token: null, expires: 0, email: null, client: null, _loading: null,
+
+    clientId() { return (A.Store.unlocked && A.Store.setting('googleClientId')) || localStorage.getItem('monshi.gcid') || A.config.googleClientId; },
+    configured() { return !!this.clientId(); },
+
+    load() {
+      if (window.google && google.accounts && google.accounts.oauth2) return Promise.resolve();
+      if (this._loading) return this._loading;
+      this._loading = new Promise((res, rej) => {
+        const s = document.createElement('script');
+        s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
+        s.onload = () => res(); s.onerror = () => { this._loading = null; rej(new Error('google-unreachable')); };
+        document.head.appendChild(s);
+      });
+      return this._loading;
+    },
+
+    // interactive=false تلاش بی‌صدا؛ در غیر این صورت پنجره‌ی گوگل باز می‌شود (باید پس از کلیک کاربر صدا زده شود)
+    async signIn(interactive = true) {
+      if (this.valid()) return this.token;
+      if (!this.configured()) throw new Error('google-not-configured');
+      await this.load();
+      const token = await new Promise((res, rej) => {
+        this.client = google.accounts.oauth2.initTokenClient({
+          client_id: this.clientId(),
+          scope: A.config.googleScopes,
+          login_hint: A.config.allowedEmail,
+          prompt: interactive ? '' : 'none',
+          callback: r => r.error ? rej(new Error(r.error)) : res(r),
+          error_callback: e => rej(new Error(e.type || 'popup'))
+        });
+        this.client.requestAccessToken();
+      });
+      const info = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', { headers: { Authorization: 'Bearer ' + token.access_token } }).then(r => r.json());
+      if (!info.email || info.email.toLowerCase() !== A.config.allowedEmail.toLowerCase()) {
+        google.accounts.oauth2.revoke(token.access_token);
+        throw new Error('wrong-account');
+      }
+      this.token = token.access_token;
+      this.expires = Date.now() + (token.expires_in - 60) * 1000;
+      this.email = info.email;
+      A.emit('google', { email: info.email });
+      return this.token;
+    },
+    valid() { return this.token && Date.now() < this.expires; },
+    signOut() { if (this.token && window.google) google.accounts.oauth2.revoke(this.token); this.token = null; this.email = null; A.emit('google', null); },
+
+    async api(url, opts = {}) {
+      if (!this.valid()) await this.signIn(false);
+      const r = await fetch(url, Object.assign({}, opts, { headers: Object.assign({ Authorization: 'Bearer ' + this.token }, opts.headers || {}) }));
+      if (r.status === 401) { this.token = null; throw new Error('google-expired'); }
+      if (!r.ok) throw new Error('google-' + r.status + ': ' + (await r.text()).slice(0, 200));
+      return r.status === 204 ? null : (r.headers.get('content-type') || '').includes('json') ? r.json() : r.text();
+    }
+  };
+  A.Google = G;
+})(window.App);
+
+</script>
+  <script>/* js/core/sync.js */
+/* هماهنگی با Google Drive: داده‌ی رمز شده در پوشه‌ی پنهان appDataFolder نگه داشته می‌شود
+   که فقط همین برنامه (و اپ پایش که در همان پروژه‌ی گوگل است) به آن دسترسی دارد. */
+(function (A) {
+  const DRIVE = 'https://www.googleapis.com/drive/v3/files';
+  const UPLOAD = 'https://www.googleapis.com/upload/drive/v3/files';
+
+  const Sync = {
+    busy: false, last: 0, status: 'idle',
+
+    async find(name) {
+      const q = encodeURIComponent(`name='${name}'`);
+      const r = await A.Google.api(`${DRIVE}?spaces=appDataFolder&q=${q}&fields=files(id,name,modifiedTime)`);
+      return r.files[0] || null;
+    },
+    async list(prefix) {
+      const q = encodeURIComponent(`name contains '${prefix}'`);
+      const r = await A.Google.api(`${DRIVE}?spaces=appDataFolder&q=${q}&fields=files(id,name,modifiedTime)&pageSize=100`);
+      return r.files || [];
+    },
+    async download(id) { return A.Google.api(`${DRIVE}/${id}?alt=media`); },
+    async upload(name, content, id) {
+      if (id) return A.Google.api(`${UPLOAD}/${id}?uploadType=media`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: content });
+      const boundary = 'monshi' + Date.now();
+      const body = `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({ name, parents: ['appDataFolder'] })}\r\n--${boundary}\r\nContent-Type: application/json\r\n\r\n${content}\r\n--${boundary}--`;
+      return A.Google.api(`${UPLOAD}?uploadType=multipart`, { method: 'POST', headers: { 'Content-Type': 'multipart/related; boundary=' + boundary }, body });
+    },
+
+    // بسته‌ی دستگاه‌های دیگر را برای دستگاه تازه برمی‌گرداند
+    async fetchRemotePack() {
+      const f = await this.find(A.config.driveFile);
+      if (!f) return null;
+      const txt = await this.download(f.id);
+      return typeof txt === 'string' ? JSON.parse(txt) : txt;
+    },
+
+    setStatus(s) { this.status = s; A.emit('sync', s); },
+
+    async run({ interactive = false } = {}) {
+      if (this.busy || !A.Store.unlocked || !A.Google.configured() || !navigator.onLine) return;
+      if (!A.Google.valid() && !interactive) return;
+      this.busy = true; this.setStatus('running');
+      try {
+        if (!A.Google.valid()) await A.Google.signIn(true);
+        const f = await this.find(A.config.driveFile);
+        if (f) {
+          const txt = await this.download(f.id);
+          const pack = typeof txt === 'string' ? JSON.parse(txt) : txt;
+          try {
+            const key = pack.salt === A.Store.salt ? A.Store.key : null;
+            if (key) A.Store.merge(await A.Crypto.open(pack, key));
+            else A.emit('sync-password-mismatch', pack);
+          } catch (e) { console.warn('remote decrypt', e); }
+        }
+        await this.upload(A.config.driveFile, JSON.stringify(await A.Store.pack()), f && f.id);
+        await this.importMonitors();
+        if (A.Calendar) await A.Calendar.push();
+        this.last = Date.now();
+        A.Store.setSetting('lastSync', this.last);
+        this.setStatus('ok');
+      } catch (e) {
+        console.warn('sync', e);
+        this.setStatus('error:' + e.message);
+      } finally { this.busy = false; }
+    },
+
+    // داده‌های اپ پایش اندروید: فایل‌های monitor-<device>.json
+    async importMonitors() {
+      const files = await this.list(A.config.monitorPrefix);
+      for (const f of files) {
+        const known = A.Store.setting('mon:' + f.name);
+        if (known === f.modifiedTime) continue;
+        const raw = await this.download(f.id);
+        const m = typeof raw === 'string' ? JSON.parse(raw) : raw;
+        if (A.Personal && A.Personal.ingestMonitor) A.Personal.ingestMonitor(m);
+        A.Store.setSetting('mon:' + f.name, f.modifiedTime);
+      }
+    },
+
+    start() {
+      const auto = A.debounce(() => this.run(), 4000);
+      A.on('persisted', auto);
+      setInterval(() => this.run(), 5 * 60 * 1000);
+      window.addEventListener('online', () => this.run());
+    }
+  };
+  A.Sync = Sync;
+})(window.App);
+
+</script>
+  <script>/* js/core/calendar.js */
+/* فرستادن جلسات و مهلت‌ها به Google Calendar
+   یادآوری‌ها از تقویم گوشی می‌آیند، پس بدون باز بودن برنامه و بدون اینترنت خارجی هم کار می‌کنند. */
+(function (A) {
+  const BASE = 'https://www.googleapis.com/calendar/v3/calendars/primary/events';
+  const pad = n => String(n).padStart(2, '0');
+  const endTime = (t, mins) => { const [h, m] = t.split(':').map(Number); const x = h * 60 + m + mins; return `${pad(Math.min(23, Math.floor(x / 60)))}:${pad(x % 60)}`; };
+
+  function body(kind, r) {
+    const tz = A.config.timeZone, rem = A.config.reminders;
+    const caseRec = r.caseId && A.Store.get('cases', r.caseId);
+    const caseLine = caseRec ? `\nپرونده: ${caseRec.title}${caseRec.caseNumber ? ' / ' + caseRec.caseNumber : ''}` : '';
+    if (kind === 'deadlines') {
+      return {
+        summary: `⚖️ پایان مهلت: ${r.title}`,
+        description: `${r.law || ''}${caseLine}\nآخرین روز اقدام: ${A.J.format(r.dueDate)}\n[monshi]`,
+        start: { dateTime: `${r.dueDate}T08:00:00`, timeZone: tz },
+        end: { dateTime: `${r.dueDate}T09:00:00`, timeZone: tz },
+        colorId: '11',
+        reminders: { useDefault: false, overrides: rem.deadline.map(m => ({ method: 'popup', minutes: m })) }
+      };
+    }
+    const t = r.time || '09:00';
+    const kindRem = r.kind === 'hearing' || r.kind === 'expert' ? rem.hearing : r.section === 'personal' ? rem.personal : rem.meeting;
+    return {
+      summary: (r.kind === 'hearing' ? '🏛 ' : r.section === 'personal' ? '• ' : '📌 ') + r.title,
+      location: r.location || '',
+      description: `${r.notes || ''}${caseLine}\n[monshi]`,
+      start: { dateTime: `${r.date}T${t}:00`, timeZone: tz },
+      end: { dateTime: `${r.date}T${endTime(t, r.duration || 60)}:00`, timeZone: tz },
+      colorId: r.kind === 'hearing' ? '9' : r.section === 'personal' ? '2' : '5',
+      reminders: { useDefault: false, overrides: kindRem.map(m => ({ method: 'popup', minutes: m })) }
+    };
+  }
+
+  const Cal = {
+    enabled() { return A.Store.setting('calendarSync', true); },
+    async push() {
+      if (!this.enabled() || !A.Google.valid()) return;
+      for (const col of ['events', 'deadlines']) {
+        const items = Object.values(A.Store.data[col] || {});
+        for (const r of items) {
+          try {
+            if (r._deleted) {
+              if (r.calId && !r.calGone) { await A.Google.api(`${BASE}/${r.calId}`, { method: 'DELETE' }).catch(() => {}); r.calGone = true; }
+              continue;
+            }
+            const due = col === 'deadlines' ? r.dueDate : r.date;
+            if (!due || r.done || (r.calSynced && r.calSynced >= r.updatedAt)) continue;
+            if (A.J.diffDays(A.J.today(), due) < -1 && !r.calId) continue;
+            const b = body(col, r);
+            const res = r.calId
+              ? await A.Google.api(`${BASE}/${r.calId}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) })
+              : await A.Google.api(BASE, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) });
+            r.calId = res.id; r.calSynced = Date.now() + 1; r.updatedAt = r.calSynced - 1;
+          } catch (e) { console.warn('calendar', e); }
+        }
+      }
+      A.Store.persistNow();
+    }
+  };
+  A.Calendar = Cal;
+})(window.App);
+
+</script>
+  <script>/* js/core/ai.js */
+/* اتصال به Claude با کلید API شخصی
+   مستقل از حساب claude.ai است، پس روی هر دستگاهی با هر حسابی کار می‌کند.
+   هر جا Claude در دسترس نباشد available() نادرست می‌شود و برنامه با قواعد داخلی ادامه می‌دهد. */
+(function (A) {
+  const AI = {
+    reachable: null,
+    key() { return A.Store.unlocked ? A.Store.setting('aiKey', '') : ''; },
+    model() { return A.Store.setting('aiModel', A.config.ai.defaultModel); },
+    enabled() { return !!this.key() && A.Store.setting('aiEnabled', true); },
+    available() { return this.enabled() && navigator.onLine && this.reachable !== false; },
+
+    async call({ system, messages, maxTokens = 2000, temperature }) {
+      if (!this.enabled()) throw new Error('ai-off');
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 90000);
+      try {
+        const body = { model: this.model(), max_tokens: maxTokens, system, messages };
+        if (temperature != null) body.temperature = temperature;
+        const r = await fetch(A.config.ai.endpoint, {
+          method: 'POST', signal: ctrl.signal,
+          headers: {
+            'content-type': 'application/json',
+            'x-api-key': this.key(),
+            'anthropic-version': A.config.ai.version,
+            'anthropic-dangerous-direct-browser-access': 'true'
+          },
+          body: JSON.stringify(body)
+        });
+        this.reachable = true;
+        if (!r.ok) {
+          const t = await r.text();
+          if (r.status === 401) throw new Error('کلید API نامعتبر است');
+          if (r.status === 403) throw new Error('دسترسی به Claude از این شبکه ممکن نیست');
+          if (r.status === 429) throw new Error('سقف مصرف موقتاً پر شده است، کمی بعد دوباره امتحان کنید');
+          throw new Error('خطای Claude: ' + r.status + ' ' + t.slice(0, 160));
+        }
+        const j = await r.json();
+        return (j.content || []).filter(c => c.type === 'text').map(c => c.text).join('\n');
+      } catch (e) {
+        if (e.name === 'AbortError' || e instanceof TypeError) { this.reachable = false; setTimeout(() => this.reachable = null, 120000); throw new Error('Claude در دسترس نیست'); }
+        throw e;
+      } finally { clearTimeout(timer); }
+    },
+
+    // پاسخ JSON را از متن مدل بیرون می‌کشد
+    parseJSON(text) {
+      const m = text.match(/```(?:json)?\s*([\s\S]*?)```/);
+      const raw = m ? m[1] : text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1);
+      try { return JSON.parse(raw); } catch (e) { return null; }
+    },
+
+    imageBlock(base64, mediaType) { return { type: 'image', source: { type: 'base64', media_type: mediaType, data: base64 } }; },
+    pdfBlock(base64) { return { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: base64 } }; },
+
+    async test() { const t = await this.call({ messages: [{ role: 'user', content: 'فقط بنویس: سلام' }], maxTokens: 20 }); return t; }
+  };
+  A.AI = AI;
+})(window.App);
+
+</script>
+  <script>/* js/legal/deadlines.js */
+/* محاسبه‌ی مواعد قانونی
+   قواعد محاسبه (ق.آ.د.م):
+   - ماده ۴۴۳: از نظر احتساب، ماه سی روز است.
+   - ماده ۴۴۴: اگر روز آخر موعد تعطیل باشد، روز بعد از تعطیل روز آخر است.
+   - ماده ۴۴۵: روز ابلاغ و روز اقدام جزو مدت محسوب نمی‌شود.
+   بنابراین با ابلاغ در روز «ب» و مهلت «ن» روزه، روز «ب+ن» آخرین روز مدت و روز «ب+ن+۱» آخرین روز اقدام است.
+   برای افزودن مهلت تازه کافی است یک رکورد به RULES اضافه شود. */
+(function (A) {
+  const RULES = [
+    { id: 'civil-objection', title: 'واخواهی از رأی غیابی (حقوقی)', law: 'ماده ۳۰۶ ق.آ.د.م', days: 20, abroadDays: 60, field: 'civil', trigger: ['غیابی'] },
+    { id: 'civil-appeal', title: 'تجدیدنظرخواهی (حقوقی)', law: 'ماده ۳۳۶ ق.آ.د.م', days: 20, abroadDays: 60, field: 'civil', trigger: ['قابل تجدیدنظر', 'قابل تجدید نظر'] },
+    { id: 'civil-cassation', title: 'فرجام‌خواهی (حقوقی)', law: 'ماده ۳۹۷ ق.آ.د.م', days: 20, abroadDays: 60, field: 'civil', trigger: ['قابل فرجام'] },
+    { id: 'civil-retrial', title: 'اعاده‌ی دادرسی (حقوقی)', law: 'ماده ۴۲۷ ق.آ.د.م', days: 20, abroadDays: 60, field: 'civil', trigger: [] },
+    { id: 'civil-defect', title: 'رفع نقص دادخواست', law: 'ماده ۵۴ ق.آ.د.م', days: 10, abroadDays: 60, field: 'civil', trigger: ['رفع نقص'] },
+    { id: 'crim-objection', title: 'واخواهی از رأی غیابی (کیفری)', law: 'ماده ۴۰۶ ق.آ.د.ک', days: 20, abroadDays: 30, field: 'criminal', trigger: ['غیابی'] },
+    { id: 'crim-appeal', title: 'تجدیدنظرخواهی یا فرجام‌خواهی (کیفری)', law: 'ماده ۴۳۱ ق.آ.د.ک', days: 20, abroadDays: 30, field: 'criminal', trigger: ['قابل تجدیدنظر', 'قابل تجدید نظر', 'قابل فرجام'] },
+    { id: 'crim-order', title: 'اعتراض به قرار دادسرا (منع، موقوفی، بازداشت و…)', law: 'تبصره‌ی ماده ۲۷۰ ق.آ.د.ک', days: 10, abroadDays: 30, field: 'criminal', trigger: ['منع تعقیب', 'موقوفی تعقیب', 'قابل اعتراض'] },
+    { id: 'custom', title: 'مهلت دلخواه', law: '', days: 10, abroadDays: 10, field: 'any', trigger: [] }
+  ];
+
+  // تعطیلات رسمی خورشیدی ثابت (ماه/روز). تعطیلات قمری هر سال جابه‌جا می‌شوند و از تنظیمات افزوده می‌شوند.
+  const FIXED_HOLIDAYS = ['01/01', '01/02', '01/03', '01/04', '01/12', '01/13', '03/14', '03/15', '11/22', '12/29'];
+
+  const D = {
+    RULES,
+    rule(id) { return RULES.find(r => r.id === id); },
+    weeklyOff() { return A.Store.unlocked ? A.Store.setting('weeklyOff', [5]) : [5]; }, // ۵ = جمعه در getUTCDay
+    extraHolidays() { return A.Store.unlocked ? A.Store.setting('holidays', []) : []; }, // ISO میلادی
+    isHoliday(iso) {
+      if (this.weeklyOff().includes(A.J.weekday(iso))) return true;
+      const j = A.J.isoToJ(iso);
+      const md = String(j.jm).padStart(2, '0') + '/' + String(j.jd).padStart(2, '0');
+      if (FIXED_HOLIDAYS.includes(md)) return true;
+      return this.extraHolidays().includes(iso);
+    },
+    nextWorkday(iso) { let d = iso, guard = 0; while (this.isHoliday(d) && guard++ < 30) d = A.J.addDays(d, 1); return d; },
+
+    /* notifyIso: تاریخ ابلاغ، ruleOrDays: شناسه‌ی قاعده یا تعداد روز، abroad: مقیم خارج */
+    compute(notifyIso, ruleOrDays, abroad = false) {
+      const rule = typeof ruleOrDays === 'string' ? this.rule(ruleOrDays) : null;
+      const days = rule ? (abroad ? rule.abroadDays : rule.days) : Number(ruleOrDays);
+      const periodEnd = A.J.addDays(notifyIso, days);
+      const rawAction = A.J.addDays(notifyIso, days + 1);
+      const lastAction = this.nextWorkday(rawAction);
+      return { days, periodEnd, lastAction, shifted: lastAction !== rawAction, law: rule ? rule.law : '', title: rule ? rule.title : `مهلت ${days} روزه` };
+    },
+
+    // پیشنهاد مهلت از روی متن رأی
+    suggestFromText(text, field) {
+      const t = text || '';
+      return RULES.filter(r => r.id !== 'custom' && (field ? r.field === field : true) && r.trigger.some(k => t.includes(k)));
+    },
+
+    // ساخت رکورد مهلت
+    create({ title, ruleId, notifyDate, abroad, days, caseId, docId, notes }) {
+      const c = this.compute(notifyDate, ruleId && ruleId !== 'custom' ? ruleId : Number(days || 10), abroad);
+      return A.Store.put('deadlines', {
+        title: title || c.title, ruleId: ruleId || 'custom', law: c.law, notifyDate, abroad: !!abroad,
+        days: c.days, periodEnd: c.periodEnd, dueDate: c.lastAction, shifted: c.shifted,
+        caseId: caseId || null, docId: docId || null, notes: notes || '', done: false, critical: true
+      });
+    },
+
+    upcoming(limit = 50) {
+      const today = A.J.today();
+      return A.Store.all('deadlines', d => !d.done && A.J.diffDays(today, d.dueDate) >= -3)
+        .sort((a, b) => a.dueDate.localeCompare(b.dueDate)).slice(0, limit);
+    },
+    urgency(d) {
+      const left = A.J.diffDays(A.J.today(), d.dueDate);
+      if (left < 0) return 'overdue'; if (left <= 2) return 'critical'; if (left <= 7) return 'soon'; return 'ok';
+    }
+  };
+  A.Deadlines = D;
+})(window.App);
+
+</script>
+  <script>/* js/core/actions.js */
+/* «اقدام»ها زبان مشترک برنامه هستند: ورود با عکس، گفتگو با منشی و ورود دستی همه به اقدام تبدیل می‌شوند
+   و این ماژول آن‌ها را در جای درست ثبت می‌کند. برای قابلیت تازه کافی است یک نوع اقدام به TYPES اضافه شود. */
+(function (A) {
+  const S = () => A.Store;
+  const J = () => A.J;
+  // تاریخ ورودی ممکن است میلادی ISO یا شمسی باشد
+  const toIso = v => {
+    if (!v) return null;
+    const s = A.J.toEn(v).trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s) && +s.slice(0, 4) > 1900) return s;
+    return A.J.parse(s);
+  };
+  const norm = s => A.J.toEn(String(s || '')).replace(/[ي]/g, 'ی').replace(/[ك]/g, 'ک').replace(/\s+/g, ' ').trim();
+
+  // یافتن پرونده از روی شماره، عنوان یا نام طرفین
+  function findCase(ref) {
+    if (!ref) return null;
+    if (typeof ref === 'object') ref = ref.caseNumber || ref.archiveNumber || ref.title || ref.id;
+    const r = norm(ref); if (!r) return null;
+    const cases = S().all('cases');
+    const digits = r.replace(/\D/g, '');
+    return cases.find(c => c.id === ref)
+      || (digits.length >= 6 && cases.find(c => [c.caseNumber, c.archiveNumber, c.classNumber].some(n => n && norm(n).replace(/\D/g, '') === digits)))
+      || cases.find(c => norm(c.title) === r)
+      || cases.find(c => [c.title, c.client, c.opponent].some(x => x && norm(x).length > 2 && (norm(x).includes(r) || r.includes(norm(x)))))
+      || null;
+  }
+  function findClient(name) {
+    const n = norm(name); if (!n) return null;
+    return S().all('clients').find(c => norm(c.name) === n || norm(c.name).includes(n) || n.includes(norm(c.name)));
+  }
+  function ensureClient(name, extra = {}) {
+    if (!name) return null;
+    return findClient(name) || S().put('clients', Object.assign({ name }, extra));
+  }
+  function caseIdOf(p) { const c = findCase(p.caseId || p.caseRef || p.caseNumber); return c ? c.id : null; }
+
+  const TYPES = {
+    add_case: {
+      label: 'پرونده‌ی تازه', icon: '📁',
+      describe: p => `${p.title || p.subject || 'پرونده'}${p.caseNumber ? ' · ' + p.caseNumber : ''}`,
+      apply(p) {
+        const ex = findCase(p.caseNumber) ;
+        const rec = {
+          title: p.title || [p.subject, p.client && ('موکل: ' + p.client)].filter(Boolean).join(' · ') || 'پرونده‌ی بی‌عنوان',
+          caseNumber: p.caseNumber || '', archiveNumber: p.archiveNumber || '', classNumber: p.classNumber || '',
+          branch: p.branch || '', court: p.court || '', city: p.city || '',
+          field: p.field || 'civil', role: p.role || '', client: p.client || '', opponent: p.opponent || '',
+          subject: p.subject || '', stage: p.stage || 'بدوی', status: 'active', notes: p.notes || ''
+        };
+        if (p.client) ensureClient(p.client);
+        return ex ? S().put('cases', Object.assign({ id: ex.id }, Object.fromEntries(Object.entries(rec).filter(([, v]) => v)))) : S().put('cases', rec);
+      }
+    },
+    update_case: {
+      label: 'به‌روزرسانی پرونده', icon: '✏️',
+      describe: p => `${(findCase(p.caseRef || p.caseNumber) || {}).title || p.caseRef || ''}: ${Object.keys(p.fields || {}).join('، ')}`,
+      apply(p) { const c = findCase(p.caseRef || p.caseNumber); if (!c) throw new Error('پرونده پیدا نشد'); return S().put('cases', Object.assign({ id: c.id }, p.fields || {})); }
+    },
+    add_event: {
+      label: 'جلسه / قرار', icon: '🗓',
+      describe: p => `${p.title} · ${A.J.format(toIso(p.date))}${p.time ? ' ساعت ' + A.J.toFa(p.time) : ''}`,
+      apply(p) {
+        const date = toIso(p.date); if (!date) throw new Error('تاریخ نامعتبر');
+        const caseId = caseIdOf(p);
+        // جلوگیری از ثبت تکراری همان جلسه
+        const dup = S().all('events', e => e.date === date && (e.time || '') === (p.time || '') && (caseId ? e.caseId === caseId : e.title === p.title));
+        const rec = { title: p.title, date, time: p.time || '', duration: p.duration || 60, kind: p.kind || 'meeting', section: p.section || (['hearing', 'expert', 'consult', 'client'].includes(p.kind) ? 'legal' : p.section || 'legal'), caseId, location: p.location || '', notes: p.notes || '' };
+        return dup[0] ? S().put('events', Object.assign({ id: dup[0].id }, rec)) : S().put('events', rec);
+      }
+    },
+    add_deadline: {
+      label: 'مهلت قانونی', icon: '⏳',
+      describe: p => {
+        const n = toIso(p.notifyDate); const rl = A.Deadlines.rule(p.ruleId);
+        if (!n) return `${p.title || (rl ? rl.title : 'مهلت')}${rl && rl.law ? ' — ' + rl.law : ''}`;
+        const c = A.Deadlines.compute(n, p.ruleId && p.ruleId !== 'custom' ? p.ruleId : Number(p.days || 10), p.abroad);
+        return `${p.title || c.title} · آخرین روز اقدام ${A.J.format(c.lastAction)}`;
+      },
+      apply(p) {
+        const n = toIso(p.notifyDate); if (!n) throw new Error('تاریخ ابلاغ نامعتبر');
+        const caseId = caseIdOf(p);
+        const dup = S().all('deadlines', d => d.caseId === caseId && d.ruleId === (p.ruleId || 'custom') && d.notifyDate === n);
+        if (dup[0]) return dup[0];
+        const d = A.Deadlines.create({ title: p.title, ruleId: p.ruleId, notifyDate: n, abroad: p.abroad, days: p.days, caseId, docId: p.docId, notes: p.notes });
+        S().put('tasks', { title: 'اقدام: ' + d.title, due: A.J.addDays(d.dueDate, -2), caseId, section: 'legal', priority: 'high', deadlineId: d.id });
+        return d;
+      }
+    },
+    add_task: {
+      label: 'کار', icon: '✅',
+      describe: p => `${p.title}${p.due ? ' · تا ' + A.J.format(toIso(p.due)) : ''}`,
+      apply: p => S().put('tasks', { title: p.title, due: toIso(p.due), caseId: caseIdOf(p), section: p.section || 'legal', priority: p.priority || 'normal', done: false, notes: p.notes || '' })
+    },
+    add_note: {
+      label: 'یادداشت', icon: '📝',
+      describe: p => (p.text || '').slice(0, 80),
+      apply: p => S().put('notes', { text: p.text, caseId: caseIdOf(p), section: p.section || (p.caseRef ? 'legal' : 'personal'), date: A.J.today() })
+    },
+    add_client: {
+      label: 'موکل', icon: '👤',
+      describe: p => `${p.name}${p.phone ? ' · ' + A.J.toFa(p.phone) : ''}`,
+      apply: p => { const c = findClient(p.name); return S().put('clients', Object.assign(c ? { id: c.id } : {}, { name: p.name, phone: p.phone || (c && c.phone) || '', nationalId: p.nationalId || (c && c.nationalId) || '', address: p.address || (c && c.address) || '', notes: p.notes || (c && c.notes) || '' })); }
+    },
+    add_consultation: {
+      label: 'مشاوره', icon: '💬',
+      describe: p => `${p.client || ''} · ${p.subject || ''}`,
+      apply: p => { const cl = ensureClient(p.client); return S().put('consultations', { clientId: cl && cl.id, client: p.client, subject: p.subject || '', summary: p.summary || '', fee: Number(p.fee || 0), date: toIso(p.date) || A.J.today(), followUp: toIso(p.followUp) }); }
+    },
+    add_payment: {
+      label: 'مالی', icon: '💰',
+      describe: p => `${({ fee: 'حق‌الوکاله', expense: 'هزینه', check: 'چک', receive: 'دریافت' })[p.kind] || 'تراکنش'} ${A.J.toFa(Number(p.amount || 0).toLocaleString('en'))} ریال`,
+      apply: p => S().put('finance', { kind: p.kind || 'receive', amount: Number(p.amount || 0), caseId: caseIdOf(p), client: p.client || '', date: toIso(p.date) || A.J.today(), dueDate: toIso(p.dueDate), status: p.status || (p.kind === 'check' ? 'pending' : 'done'), notes: p.notes || '' })
+    },
+    log_sleep: {
+      label: 'خواب', icon: '🌙', section: 'personal',
+      describe: p => `خواب ${A.J.toFa(p.bed || '?')} تا ${A.J.toFa(p.wake || '?')}`,
+      apply: p => A.Personal.logSleep(p)
+    },
+    log_meal: {
+      label: 'وعده‌ی غذا', icon: '🍽', section: 'personal',
+      describe: p => `${p.meal || 'وعده'}: ${p.desc || ''}`,
+      apply: p => S().put('meals', { date: toIso(p.date) || A.J.today(), time: p.time || A.J.nowTime(), meal: p.meal || '', desc: p.desc || '', quality: p.quality || '' })
+    },
+    log_workout: {
+      label: 'ورزش', icon: '🏃', section: 'personal',
+      describe: p => `${p.kind || 'ورزش'} ${A.J.toFa(p.minutes || '')} دقیقه`,
+      apply: p => S().put('workouts', { date: toIso(p.date) || A.J.today(), kind: p.kind || 'پیاده‌روی', minutes: Number(p.minutes || 30), intensity: p.intensity || 'متوسط' })
+    },
+    log_metric: {
+      label: 'شاخص سلامت', icon: '📈', section: 'personal',
+      describe: p => `${({ weight: 'وزن', water: 'آب', bp: 'فشار خون', mood: 'حال', energy: 'انرژی', steps: 'قدم' })[p.kind] || p.kind}: ${A.J.toFa(p.value)}`,
+      apply: p => S().put('metrics', { date: toIso(p.date) || A.J.today(), kind: p.kind, value: p.value, time: A.J.nowTime() })
+    },
+    add_med: {
+      label: 'دارو', icon: '💊', section: 'personal',
+      describe: p => `${p.name} ${p.dose || ''} ${(p.times || []).map(A.J.toFa).join('، ')}`,
+      apply: p => S().put('meds', { name: p.name, dose: p.dose || '', times: p.times || [], active: true, notes: p.notes || '' })
+    },
+    add_habit: {
+      label: 'عادت', icon: '🔁', section: 'personal',
+      describe: p => p.title,
+      apply: p => S().put('habits', { title: p.title, target: p.target || 'daily', active: true })
+    }
+  };
+
+  const Actions = {
+    TYPES, findCase, findClient, ensureClient, toIso,
+    describe(a) { const t = TYPES[a.type]; if (!t) return a.type; try { return t.describe(a.payload || {}); } catch (e) { return t.label; } },
+    label(a) { const t = TYPES[a.type]; return t ? `${t.icon} ${t.label}` : a.type; },
+    apply(a) {
+      const t = TYPES[a.type];
+      if (!t) throw new Error('نوع اقدام ناشناخته: ' + a.type);
+      const r = t.apply(a.payload || {});
+      A.emit('action-applied', { action: a, result: r });
+      return r;
+    },
+    applyAll(list) {
+      const done = [], failed = [];
+      list.forEach(a => { try { done.push(this.apply(a)); } catch (e) { failed.push({ a, e: e.message }); } });
+      return { done, failed };
+    },
+    // توضیح انواع اقدام برای مدل هوش مصنوعی
+    schemaForAI() {
+      return `انواع اقدام (type) و فیلدهای payload:
+- add_case: title, caseNumber, archiveNumber, branch, court, city, field(civil|criminal|family|administrative|registry), role(خواهان|خوانده|شاکی|متهم|...), client, opponent, subject, stage
+- update_case: caseRef(شماره یا عنوان پرونده), fields{...}
+- add_event: title, date(شمسی YYYY/MM/DD), time(HH:MM), duration(دقیقه), kind(hearing|expert|meeting|consult|client|personal|other), section(legal|personal), caseRef, location, notes
+- add_deadline: title, ruleId(${A.Deadlines.RULES.map(r => r.id).join('|')}), notifyDate(شمسی تاریخ ابلاغ), abroad(bool), days(فقط برای custom), caseRef, notes
+- add_task: title, due(شمسی), caseRef, section(legal|personal), priority(high|normal|low)
+- add_note: text, caseRef, section
+- add_client: name, phone, nationalId, address, notes
+- add_consultation: client, subject, summary, fee, date, followUp
+- add_payment: kind(fee|expense|check|receive), amount(ریال), caseRef, client, date, dueDate, status
+- log_sleep: date, bed(HH:MM), wake(HH:MM), quality(1-5)
+- log_meal: date, time, meal(صبحانه|ناهار|شام|میان‌وعده), desc
+- log_workout: date, kind, minutes, intensity
+- log_metric: date, kind(weight|water|bp|mood|energy|steps), value
+- add_med: name, dose, times[HH:MM]
+- add_habit: title, target`;
+    }
+  };
+  A.Actions = Actions;
+})(window.App);
+
+</script>
+  <script>/* js/personal/personal.js */
+/* امور شخصی: خواب، خوراک، ورزش، شاخص‌ها، داروها، عادت‌ها و داده‌های اپ پایش */
+(function (A) {
+  const S = () => A.Store;
+  const mins = t => { if (!t) return null; const [h, m] = A.J.toEn(t).split(':').map(Number); return h * 60 + (m || 0); };
+
+  const P = {
+    // مدت خواب به دقیقه (عبور از نیمه‌شب را در نظر می‌گیرد)
+    duration(bed, wake) { const b = mins(bed), w = mins(wake); if (b == null || w == null) return null; let d = w - b; if (d <= 0) d += 1440; return d; },
+    logSleep(p) {
+      const date = A.Actions.toIso(p.date) || A.J.today(); // تاریخ بیداری
+      const ex = S().all('sleep', s => s.date === date)[0];
+      const rec = { date, bed: p.bed || (ex && ex.bed) || '', wake: p.wake || (ex && ex.wake) || '', quality: p.quality || (ex && ex.quality) || '', source: p.source || 'manual' };
+      rec.minutes = this.duration(rec.bed, rec.wake);
+      return S().put('sleep', Object.assign(ex ? { id: ex.id } : {}, rec));
+    },
+    // ثبت سریع: «خوابیدم» و «بیدار شدم»
+    sleepNow() { S().setSetting('sleepStart', { at: A.J.nowTime(), date: A.J.today() }); },
+    wakeNow() {
+      const st = S().setting('sleepStart');
+      S().setSetting('sleepStart', null);
+      return this.logSleep({ date: A.J.today(), bed: st ? st.at : '', wake: A.J.nowTime(), source: 'quick' });
+    },
+
+    day(date = A.J.today()) {
+      const sleep = S().all('sleep', s => s.date === date)[0] || null;
+      const meals = S().all('meals', m => m.date === date).sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+      const workouts = S().all('workouts', w => w.date === date);
+      const metrics = S().all('metrics', m => m.date === date);
+      const water = metrics.filter(m => m.kind === 'water').reduce((n, m) => n + Number(A.J.toEn(m.value)) || 0, 0);
+      const steps = Math.max(0, ...metrics.filter(m => m.kind === 'steps').map(m => Number(m.value) || 0), ...S().all('usage', u => u.date === date).map(u => u.steps || 0));
+      const usage = S().all('usage', u => u.date === date);
+      const screen = usage.reduce((n, u) => n + (u.screenMinutes || 0), 0);
+      const weight = S().all('metrics', m => m.kind === 'weight').sort((a, b) => b.date.localeCompare(a.date))[0];
+      return { date, sleep, meals, workouts, water, steps, screen, usage, weight, workoutMin: workouts.reduce((n, w) => n + (w.minutes || 0), 0) };
+    },
+    series(days = 7) {
+      const out = [];
+      for (let i = days - 1; i >= 0; i--) out.push(this.day(A.J.addDays(A.J.today(), -i)));
+      return out;
+    },
+    medsDueToday() {
+      const now = mins(A.J.nowTime());
+      const taken = S().all('habitLogs', l => l.date === A.J.today() && l.kind === 'med');
+      const list = [];
+      S().all('meds', m => m.active).forEach(m => (m.times || []).forEach(t => list.push({ med: m, time: t, taken: taken.some(l => l.refId === m.id && l.time === t), late: mins(t) < now })));
+      return list.sort((a, b) => a.time.localeCompare(b.time));
+    },
+    takeMed(medId, time) { S().put('habitLogs', { kind: 'med', refId: medId, time, date: A.J.today() }); },
+    toggleHabit(habitId, date = A.J.today()) {
+      const ex = S().all('habitLogs', l => l.kind === 'habit' && l.refId === habitId && l.date === date)[0];
+      if (ex) S().remove('habitLogs', ex.id); else S().put('habitLogs', { kind: 'habit', refId: habitId, date });
+    },
+    habitDone(habitId, date = A.J.today()) { return S().all('habitLogs', l => l.kind === 'habit' && l.refId === habitId && l.date === date).length > 0; },
+
+    /* داده‌ی اپ پایش اندروید. قالب فایل:
+       { device, model, updatedAt, days: [{ date, screenMinutes, unlocks, firstUse, lastUse, apps:[{pkg,label,minutes}], steps, sleep:{bed,wake,minutes}, heartRate:{avg,min,max} }] } */
+    ingestMonitor(m) {
+      if (!m || !Array.isArray(m.days)) return;
+      m.days.forEach(d => {
+        const id = `${m.device || 'android'}:${d.date}`;
+        const old = S().get('usage', id);
+        S().put('usage', { id, device: m.device, model: m.model, date: d.date, screenMinutes: d.screenMinutes || 0, unlocks: d.unlocks || 0, firstUse: d.firstUse || '', lastUse: d.lastUse || '', apps: (d.apps || []).slice(0, 25), steps: d.steps || 0, heartRate: d.heartRate || null, sleep: d.sleep || null }, { silent: true });
+        if (d.sleep && d.sleep.wake && !S().all('sleep', s => s.date === d.date && s.source === 'manual').length) this.logSleep({ date: d.date, bed: d.sleep.bed, wake: d.sleep.wake, source: 'monitor' });
+        void old;
+      });
+      S().touch();
+    },
+    // برآورد خواب از روی آخرین کار با گوشی شب قبل و اولین کار صبح
+    inferSleep(date = A.J.today()) {
+      const prev = S().all('usage', u => u.date === A.J.addDays(date, -1))[0];
+      const cur = S().all('usage', u => u.date === date)[0];
+      if (!prev || !cur || !prev.lastUse || !cur.firstUse) return null;
+      return { bed: prev.lastUse, wake: cur.firstUse, minutes: this.duration(prev.lastUse, cur.firstUse) };
+    },
+    hm(m) { if (!m) return '—'; return A.J.toFa(`${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`); },
+    fmtMin(m) { if (m == null) return '—'; const h = Math.floor(m / 60), r = m % 60; return A.J.toFa(h ? `${h} ساعت${r ? ' و ' + r + ' دقیقه' : ''}` : `${r} دقیقه`); }
+  };
+  A.Personal = P;
+})(window.App);
+
+</script>
+  <script>/* js/legal/parser.js */
+/* خواندن قاعده‌محور متن اوراق قضایی (وقتی هوش مصنوعی در دسترس نیست)
+   ابلاغیه‌ها و اخطاریه‌های سامانه‌ی ثنا قالب نسبتاً ثابتی دارند و این الگوها بر همان پایه نوشته شده‌اند.
+   برای پشتیبانی از قالب تازه کافی است الگو به PATTERNS افزوده شود. */
+(function (A) {
+  const clean = t => A.J.toEn(t || '')
+    .replace(/[ي]/g, 'ی').replace(/[ك]/g, 'ک').replace(/‌/g, ' ')
+    .replace(/[ \t]+/g, ' ');
+
+  const DOC_TYPES = [
+    { id: 'hearing', label: 'اخطاریه‌ی وقت رسیدگی', keys: ['وقت رسیدگی', 'جلسه رسیدگی', 'جهت رسیدگی', 'حضور در جلسه', 'اخطاریه'] },
+    { id: 'ruling', label: 'دادنامه / رأی', keys: ['دادنامه', 'رای دادگاه', 'رأی دادگاه', 'حکم', 'ختم رسیدگی', 'رای صادره', 'رأی صادره'] },
+    { id: 'order', label: 'قرار', keys: ['قرار منع', 'قرار رد', 'قرار عدم', 'قرار موقوفی', 'قرار کارشناسی', 'قرار تامین', 'قرار تأمین', 'قرار اناطه'] },
+    { id: 'defect', label: 'اخطار رفع نقص', keys: ['رفع نقص'] },
+    { id: 'expert', label: 'کارشناسی', keys: ['دستمزد کارشناس', 'نظریه کارشناس', 'کارشناس منتخب'] },
+    { id: 'execution', label: 'اجرائیه', keys: ['اجراییه', 'اجرائیه', 'اجرای احکام'] },
+    { id: 'summons', label: 'احضاریه', keys: ['احضاریه', 'احضار'] },
+    { id: 'notice', label: 'ابلاغیه', keys: ['ابلاغیه', 'ابلاغ'] }
+  ];
+
+  const P = {
+    clean, DOC_TYPES,
+    parse(raw) {
+      const t = clean(raw);
+      const out = { raw: t, fields: {}, dates: [], confidence: 0 };
+      const f = out.fields;
+      const grab = (re, i = 1) => { const m = t.match(re); return m ? m[i].trim() : ''; };
+
+      f.caseNumber = grab(/شماره\s*پرونده\s*[:：]?\s*([0-9]{8,20})/);
+      f.archiveNumber = grab(/شماره\s*بایگانی(?:\s*شعبه)?\s*[:：]?\s*([0-9]{1,12})/);
+      f.noticeNumber = grab(/شماره\s*ابلاغ(?:یه|نامه)?\s*[:：]?\s*([0-9]{8,20})/);
+      f.rulingNumber = grab(/شماره\s*(?:دادنامه|رای|رأی)\s*[:：]?\s*([0-9]{8,20})/);
+      if (!f.caseNumber) { const m = t.match(/\b(1[34]\d{14})\b/); if (m) f.caseNumber = m[1]; }
+
+      const br = t.match(/شعبه\s*([0-9]+|[آ-ی]+(?:\s*[آ-ی]+)?)\s*((?:دادگاه|دادیاری|بازپرسی|شورای حل اختلاف|دادسرای)[^\n،.]{0,70})?/);
+      if (br) { f.branch = br[1].trim(); f.court = (br[2] || '').trim(); }
+      f.city = grab(/(?:شهرستان|حوزه قضایی|دادگستری)\s*([آ-ی]{2,20})/);
+
+      const parties = (label) => grab(new RegExp(label + '\\s*[:：]?\\s*([^\\n:]{3,80})'));
+      f.plaintiff = parties('خواهان'); f.defendant = parties('خوانده');
+      f.complainant = parties('شاکی'); f.accused = parties('متهم');
+      f.subject = grab(/(?:موضوع|خواسته|اتهام)\s*[:：]?\s*([^\n]{3,120})/);
+
+      // تاریخ‌ها با بافت پیرامونشان
+      const re = /(1[34]\d{2})\s*[\/\-\.]\s*(\d{1,2})\s*[\/\-\.]\s*(\d{1,2})/g; let m;
+      while ((m = re.exec(t))) {
+        const iso = A.J.parse(`${m[1]}/${m[2]}/${m[3]}`);
+        if (!iso) continue;
+        const ctx = t.slice(Math.max(0, m.index - 60), m.index + m[0].length + 40);
+        const time = (t.slice(m.index, m.index + 80).match(/ساعت\s*[:：]?\s*(\d{1,2})\s*[:٫.]\s*(\d{2})/) || ctx.match(/ساعت\s*[:：]?\s*(\d{1,2})\s*[:٫.]\s*(\d{2})/));
+        out.dates.push({ iso, ctx, time: time ? `${time[1].padStart(2, '0')}:${time[2]}` : '' });
+      }
+      const pick = keys => out.dates.find(d => keys.some(k => d.ctx.includes(k)));
+      const hearing = pick(['وقت رسیدگی', 'جلسه', 'حضور', 'ساعت']);
+      if (hearing && hearing.iso >= A.J.addDays(A.J.today(), -1)) { f.hearingDate = hearing.iso; f.hearingTime = hearing.time; }
+      const notify = pick(['تاریخ ابلاغ', 'ابلاغ شده', 'تاریخ مشاهده', 'مشاهده', 'تاریخ ارسال']);
+      if (notify) f.notifyDate = notify.iso;
+      const issued = pick(['تاریخ صدور', 'تاریخ تنظیم', 'مورخ']);
+      if (issued) f.issueDate = issued.iso;
+
+      // نوع سند
+      const scores = DOC_TYPES.map(d => ({ d, s: d.keys.reduce((n, k) => n + (t.includes(k) ? 1 : 0), 0) })).sort((a, b) => b.s - a.s);
+      const best = scores[0].s ? scores[0].d : DOC_TYPES[DOC_TYPES.length - 1];
+      if (best.id === 'notice' && f.hearingDate) out.docType = 'hearing'; else out.docType = best.id;
+      out.docLabel = (DOC_TYPES.find(d => d.id === out.docType) || {}).label;
+
+      f.field = /کیفری|دادسرا|شاکی|متهم|بازپرس|دادیار/.test(t) ? 'criminal' : /خانواده/.test(t) ? 'family' : 'civil';
+      f.absentia = /غیابی/.test(t);
+      out.suggestedRules = A.Deadlines.suggestFromText(t, f.field === 'family' ? 'civil' : f.field);
+
+      out.confidence = [f.caseNumber, f.branch, out.dates.length, out.docType !== 'notice'].filter(Boolean).length / 4;
+      return out;
+    },
+
+    // تبدیل نتیجه‌ی تجزیه به اقدام‌های پیشنهادی
+    toActions(res, opts = {}) {
+      const f = res.fields, acts = [];
+      const caseRef = opts.caseId || f.caseNumber || f.archiveNumber;
+      const exists = A.Actions.findCase(opts.caseId || f.caseNumber || f.archiveNumber);
+      if (!exists && (f.caseNumber || f.archiveNumber)) {
+        acts.push({ type: 'add_case', payload: {
+          title: [f.subject, f.plaintiff || f.complainant].filter(Boolean).join(' · ') || ('پرونده‌ی ' + (f.caseNumber || f.archiveNumber)),
+          caseNumber: f.caseNumber, archiveNumber: f.archiveNumber, branch: f.branch, court: f.court, city: f.city, field: f.field,
+          client: '', opponent: '', subject: f.subject
+        } });
+      }
+      if (f.hearingDate) acts.push({ type: 'add_event', payload: { title: res.docType === 'expert' ? 'جلسه‌ی کارشناسی' : 'جلسه‌ی رسیدگی' + (f.branch ? ' شعبه ' + f.branch : ''), date: f.hearingDate, time: f.hearingTime, kind: res.docType === 'expert' ? 'expert' : 'hearing', caseRef, location: [f.court, f.city].filter(Boolean).join('، ') } });
+      if (['ruling', 'order', 'defect'].includes(res.docType)) {
+        const notify = f.notifyDate || A.J.today();
+        let rules = res.suggestedRules;
+        if (res.docType === 'defect') rules = [A.Deadlines.rule('civil-defect')];
+        if (!rules.length && res.docType === 'ruling') rules = [A.Deadlines.rule(f.field === 'criminal' ? (f.absentia ? 'crim-objection' : 'crim-appeal') : (f.absentia ? 'civil-objection' : 'civil-appeal'))];
+        rules.slice(0, 2).forEach(r => acts.push({ type: 'add_deadline', payload: { ruleId: r.id, notifyDate: notify, caseRef, needsConfirmDate: !f.notifyDate } }));
+      }
+      return acts;
+    }
+  };
+  A.Parser = P;
+})(window.App);
+
+</script>
+  <script>/* js/legal/intake.js */
+/* ورود اطلاعات با عکس یا PDF
+   مسیر اصلی: Claude سند را می‌خواند، پرونده را تشخیص می‌دهد و اقدام‌ها را پیشنهاد می‌کند.
+   مسیر جایگزین بدون هوش مصنوعی: OCR داخل مرورگر + خواندن قاعده‌محور. */
+(function (A) {
+  function fileToDataURL(file) { return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file); }); }
+  async function resizeImage(file, max = 1800, quality = 0.85) {
+    const url = await fileToDataURL(file);
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+    const s = Math.min(1, max / Math.max(img.width, img.height));
+    const c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', quality);
+  }
+
+  let tesseractLoading = null;
+  function loadTesseract() {
+    if (window.Tesseract) return Promise.resolve();
+    if (tesseractLoading) return tesseractLoading;
+    tesseractLoading = new Promise((res, rej) => {
+      const s = document.createElement('script'); s.src = A.config.ocr.script;
+      s.onload = res; s.onerror = () => { tesseractLoading = null; rej(new Error('موتور OCR بارگیری نشد')); };
+      document.head.appendChild(s);
+    });
+    return tesseractLoading;
+  }
+
+  function caseIndex() {
+    return A.Store.all('cases', c => c.status !== 'archived').slice(0, 300).map(c =>
+      `- ${c.title} | شماره: ${c.caseNumber || '-'} | بایگانی: ${c.archiveNumber || '-'} | شعبه: ${c.branch || '-'} ${c.court || ''} | موکل: ${c.client || '-'} | طرف: ${c.opponent || '-'}`).join('\n') || '(هنوز پرونده‌ای ثبت نشده)';
+  }
+
+  const SYSTEM = () => `تو منشی دقیق یک وکیل پایه‌یک دادگستری در ایران هستی. سند قضایی تصویر شده را بخوان و اطلاعات را بدون حدس استخراج کن.
+امروز ${A.J.format(A.J.today())} است.
+پرونده‌های موجود:
+${caseIndex()}
+
+قواعد:
+- اگر سند به یکی از پرونده‌های موجود مربوط است، caseRef را دقیقاً شماره‌ی همان پرونده (یا عنوانش) بگذار و add_case نساز.
+- اگر پرونده تازه است، اول add_case بساز و در اقدام‌های بعد caseRef را شماره‌ی همان پرونده بگذار.
+- برای اخطاریه‌ی وقت رسیدگی add_event با kind=hearing بساز.
+- برای رأی یا قرار قابل اعتراض، add_deadline با ruleId مناسب و notifyDate (تاریخ ابلاغ یا مشاهده‌ی سند در ثنا) بساز. اگر تاریخ ابلاغ در سند نیست notifyDate را خالی بگذار و needsConfirmDate=true کن.
+- اگر کار مشخصی لازم است (مثل پرداخت دستمزد کارشناس یا تهیه‌ی مدارک) add_task بساز.
+- همه‌ی تاریخ‌ها شمسی YYYY/MM/DD باشند.
+${A.Actions.schemaForAI()}
+
+فقط یک JSON در قالب زیر برگردان:
+{"docType":"hearing|ruling|order|defect|expert|execution|summons|notice|other","docLabel":"عنوان کوتاه فارسی سند","summary":"خلاصه‌ی دو سه جمله‌ای","fields":{"caseNumber":"","archiveNumber":"","branch":"","court":"","city":"","notifyDate":"","hearingDate":"","hearingTime":""},"matchedCase":"شماره یا عنوان پرونده‌ی موجود یا خالی","confidence":0.0,"actions":[{"type":"...","payload":{...}}]}`;
+
+  const Intake = {
+    resizeImage, fileToDataURL,
+
+    async analyze(file, onProgress = () => {}) {
+      const isPdf = file.type === 'application/pdf';
+      let dataUrl, thumb = null;
+      if (isPdf) dataUrl = await fileToDataURL(file);
+      else { dataUrl = await resizeImage(file); thumb = await resizeImage(file, 420, 0.6); }
+      const base64 = dataUrl.split(',')[1];
+      const mediaType = isPdf ? 'application/pdf' : 'image/jpeg';
+
+      if (A.AI.available()) {
+        try {
+          onProgress('Claude در حال خواندن سند…');
+          const block = isPdf ? A.AI.pdfBlock(base64) : A.AI.imageBlock(base64, mediaType);
+          const text = await A.AI.call({ system: SYSTEM(), maxTokens: 2500, messages: [{ role: 'user', content: [block, { type: 'text', text: 'این سند را تحلیل کن.' }] }] });
+          const j = A.AI.parseJSON(text);
+          if (j && Array.isArray(j.actions)) return { source: 'ai', thumb, ...j };
+        } catch (e) { console.warn('ai intake', e); onProgress('Claude در دسترس نبود، خواندن داخلی…'); }
+      }
+      if (isPdf) throw new Error('خواندن PDF بدون هوش مصنوعی ممکن نیست. از صفحه‌ی آن عکس بگیرید.');
+      onProgress('خواندن متن عکس روی همین دستگاه…');
+      await loadTesseract();
+      const { data } = await Tesseract.recognize(dataUrl, A.config.ocr.langs, { logger: m => m.status === 'recognizing text' && onProgress(`خواندن متن… ${Math.round(m.progress * 100)}٪`) });
+      const parsed = A.Parser.parse(data.text);
+      return {
+        source: 'ocr', thumb, docType: parsed.docType, docLabel: parsed.docLabel,
+        summary: 'خوانده شده با OCR داخلی، لطفاً موارد را مرور کنید.', fields: parsed.fields,
+        matchedCase: (A.Actions.findCase(parsed.fields.caseNumber || parsed.fields.archiveNumber) || {}).title || '',
+        confidence: parsed.confidence, actions: A.Parser.toActions(parsed), rawText: parsed.raw
+      };
+    },
+
+    // ذخیره‌ی سند و اعمال اقدام‌ها
+    commit(result, actions) {
+      const { done, failed } = A.Actions.applyAll(actions);
+      const caseRec = done.find(r => r && r.caseNumber !== undefined && r.title && r.stage !== undefined) || A.Actions.findCase(result.matchedCase || (result.fields || {}).caseNumber);
+      const doc = A.Store.put('documents', {
+        title: result.docLabel || 'سند', docType: result.docType, summary: result.summary || '', fields: result.fields || {},
+        caseId: caseRec ? caseRec.id : null, thumb: result.thumb, date: A.J.today(), source: result.source, text: (result.rawText || '').slice(0, 4000)
+      });
+      return { doc, done, failed, caseRec };
+    },
+
+    // آیا بی‌نیاز از تأیید ثبت شود؟
+    canAutoApply(result) {
+      if (!A.Store.setting('autoApply', true)) return false;
+      const needs = (result.actions || []).some(a => a.payload && a.payload.needsConfirmDate);
+      return !needs && (result.confidence || 0) >= 0.75 && (result.actions || []).length > 0;
+    }
+  };
+  A.Intake = Intake;
+})(window.App);
+
+</script>
+  <script>/* js/legal/secretary.js */
+/* منشی پیش‌قدم: قواعدی که بی‌آنکه بخواهید وضعیت را می‌سنجند و هشدار و پیشنهاد می‌دهند.
+   هر قاعده یک تابع است که فهرستی از «بینش» برمی‌گرداند؛ برای افزودن رفتار تازه یک تابع به RULES اضافه کنید.
+   بینش: { id, section: legal|personal, level: danger|warn|info|good, icon, text, go? } */
+(function (A) {
+  const S = () => A.Store, J = () => A.J;
+  const today = () => A.J.today();
+  const mins = t => { if (!t) return null; const [h, m] = t.split(':').map(Number); return h * 60 + (m || 0); };
+
+  const RULES = [
+    // مهلت‌های نزدیک و گذشته
+    function deadlines() {
+      return A.Deadlines.upcoming().map(d => {
+        const left = A.J.diffDays(today(), d.dueDate), c = d.caseId && S().get('cases', d.caseId);
+        if (left < 0) return { id: 'dl-over-' + d.id, section: 'legal', level: 'danger', icon: '⛔', text: `مهلت «${d.title}»${c ? ' در پرونده‌ی ' + c.title : ''} ${A.J.toFa(-left)} روز پیش گذشته است. اگر اقدام شده، آن را انجام‌شده علامت بزنید.`, go: c ? '#/case/' + c.id : '#/deadlines' };
+        if (left <= 3) return { id: 'dl-' + d.id + '-' + left, section: 'legal', level: left <= 1 ? 'danger' : 'warn', icon: '⏳', text: `${left === 0 ? 'امروز' : A.J.relative(d.dueDate)} آخرین روز «${d.title}»${c ? ' (' + c.title + ')' : ''} است.`, go: c ? '#/case/' + c.id : '#/deadlines' };
+        return null;
+      }).filter(Boolean);
+    },
+    // جلسات فردا و آماده‌سازی سه روز پیش از جلسه
+    function hearingsPrep() {
+      const out = [];
+      S().all('events', e => e.kind === 'hearing' || e.kind === 'expert').forEach(e => {
+        const left = A.J.diffDays(today(), e.date), c = e.caseId && S().get('cases', e.caseId);
+        if (left === 1) out.push({ id: 'h1-' + e.id, section: 'legal', level: 'warn', icon: '🏛', text: `فردا ${e.time ? 'ساعت ' + A.J.toFa(e.time) : ''} ${e.title}${c ? ' پرونده‌ی ' + c.title : ''}. مدارک و وکالت‌نامه را آماده کنید.`, go: c ? '#/case/' + c.id : '#/calendar' });
+        if (left >= 2 && left <= 4) {
+          const hasPrep = S().all('tasks', t => t.eventId === e.id).length;
+          if (!hasPrep) out.push({ id: 'hp-' + e.id, section: 'legal', level: 'info', icon: '📂', text: `${A.J.relative(e.date)} ${e.title}${c ? ' (' + c.title + ')' : ''} دارید. کار «آماده‌سازی جلسه» ساخته شود؟`, act: { type: 'add_task', payload: { title: 'آماده‌سازی ' + e.title + (c ? ' - ' + c.title : ''), due: A.J.format(A.J.addDays(e.date, -1)), caseRef: c ? (c.caseNumber || c.title) : '', priority: 'high' } }, eventId: e.id });
+        }
+      });
+      return out;
+    },
+    // تداخل جلسات
+    function conflicts() {
+      const out = [], by = {};
+      S().all('events', e => e.date >= today() && e.section !== 'personal').forEach(e => (by[e.date] = by[e.date] || []).push(e));
+      Object.entries(by).forEach(([date, list]) => {
+        list.sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+        for (let i = 1; i < list.length; i++) {
+          const a = list[i - 1], b = list[i];
+          const gap = (mins(b.time) ?? 0) - (mins(a.time) ?? 0);
+          const diffCity = a.location && b.location && a.location !== b.location;
+          if (a.time && b.time && (gap < 60 || (diffCity && gap < 150)))
+            out.push({ id: `cf-${a.id}-${b.id}`, section: 'legal', level: 'danger', icon: '⚠️', text: `تداخل در ${A.J.format(date, 'day')}: «${a.title}» ساعت ${A.J.toFa(a.time)} و «${b.title}» ساعت ${A.J.toFa(b.time)}${diffCity ? ' در دو محل متفاوت' : ''}. یکی را جابه‌جا کنید یا همکار جایگزین بفرستید.`, go: '#/calendar' });
+        }
+      });
+      return out;
+    },
+    // پرونده‌های راکد
+    function stale() {
+      const lim = A.config.staleCaseDays, now = Date.now();
+      return S().all('cases', c => c.status === 'active').map(c => {
+        const last = Math.max(c.updatedAt, ...['events', 'deadlines', 'documents', 'notes', 'tasks'].flatMap(col => S().all(col, r => r.caseId === c.id).map(r => r.updatedAt)));
+        const future = S().all('events', e => e.caseId === c.id && e.date >= today()).length;
+        const days = Math.floor((now - last) / 86400000);
+        return days >= lim && !future ? { id: 'st-' + c.id + '-' + Math.floor(days / 15), section: 'legal', level: 'info', icon: '🗂', text: `پرونده‌ی «${c.title}» ${A.J.toFa(days)} روز است اقدامی نداشته و وقت رسیدگی آینده هم ندارد. وضعیتش در ثنا بررسی شود.`, go: '#/case/' + c.id } : null;
+      }).filter(Boolean);
+    },
+    // چک‌ها و مطالبات
+    function money() {
+      const out = [];
+      S().all('finance', f => f.kind === 'check' && f.status === 'pending' && f.dueDate).forEach(f => {
+        const left = A.J.diffDays(today(), f.dueDate);
+        if (left <= 3) out.push({ id: 'ck-' + f.id + '-' + left, section: 'legal', level: left < 0 ? 'danger' : 'warn', icon: '💳', text: `چک ${A.J.toFa(Number(f.amount).toLocaleString('en'))} ریالی ${f.client ? 'از ' + f.client : ''} ${left < 0 ? 'سررسیدش گذشته است' : A.J.relative(f.dueDate) + ' سررسید می‌شود'}.`, go: '#/finance' });
+      });
+      S().all('consultations', c => c.followUp && A.J.diffDays(today(), c.followUp) === 0).forEach(c => out.push({ id: 'cf-' + c.id, section: 'legal', level: 'info', icon: '📞', text: `امروز موعد پیگیری مشاوره با ${c.client} درباره‌ی ${c.subject} است.`, go: '#/clients' }));
+      return out;
+    },
+    // کارهای عقب‌افتاده
+    function overdueTasks() {
+      const t = S().all('tasks', x => !x.done && x.due && x.due < today());
+      if (!t.length) return [];
+      const legal = t.filter(x => x.section !== 'personal').length, personal = t.length - legal;
+      const out = [];
+      if (legal) out.push({ id: 'ot-l-' + today(), section: 'legal', level: 'warn', icon: '📌', text: `${A.J.toFa(legal)} کار وکالتی از موعدش گذشته است.`, go: '#/tasks' });
+      if (personal) out.push({ id: 'ot-p-' + today(), section: 'personal', level: 'info', icon: '📌', text: `${A.J.toFa(personal)} کار شخصی عقب افتاده است.`, go: '#/tasks' });
+      return out;
+    },
+
+    // ---- شخصی ----
+    function sleepRules() {
+      const out = [], P = A.Personal, d = P.day();
+      const slept = d.sleep && d.sleep.minutes;
+      const todayHearings = S().all('events', e => e.date === today() && e.kind === 'hearing').length;
+      const tomorrowFirst = S().all('events', e => e.date === A.J.addDays(today(), 1) && e.time).sort((a, b) => a.time.localeCompare(b.time))[0];
+      if (slept && slept < 360) out.push({ id: 'sl-short-' + today(), section: 'personal', level: 'warn', icon: '😴', text: `دیشب ${P.fmtMin(slept)} خوابیدید.${todayHearings ? ' امروز جلسه‌ی رسیدگی دارید؛ کافئین را تا ظهر محدود کنید و پیش از جلسه چند دقیقه قدم بزنید.' : ' امشب زودتر بخوابید و از چرت طولانی بعدازظهر پرهیز کنید.'}` });
+      const nowM = mins(A.J.nowTime());
+      if (tomorrowFirst && nowM >= 20 * 60) {
+        const wake = Math.max(mins(tomorrowFirst.time) - 120, 300), bed = (wake - 450 + 1440) % 1440;
+        const p = n => String(Math.floor(n / 60)).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0');
+        out.push({ id: 'sl-plan-' + today(), section: 'personal', level: 'info', icon: '🌙', text: `فردا ساعت ${A.J.toFa(tomorrowFirst.time)} «${tomorrowFirst.title}» دارید. برای هفت و نیم ساعت خواب، ساعت ${A.J.toFa(p(bed))} بخوابید و ${A.J.toFa(p(wake))} بیدار شوید.` });
+      }
+      const week = P.series(7).filter(x => x.sleep && x.sleep.minutes);
+      if (week.length >= 4) {
+        const avg = week.reduce((n, x) => n + x.sleep.minutes, 0) / week.length;
+        if (avg < 390) out.push({ id: 'sl-avg-' + today(), section: 'personal', level: 'warn', icon: '📉', text: `میانگین خواب هفته‌ی اخیر ${P.fmtMin(Math.round(avg))} است، کمتر از هفت ساعت توصیه‌شده برای بزرگسالان.` });
+      }
+      return out;
+    },
+    function activityRules() {
+      const out = [], P = A.Personal, s = P.series(5);
+      const lastWorkout = S().all('workouts').sort((a, b) => b.date.localeCompare(a.date))[0];
+      const gap = lastWorkout ? A.J.diffDays(lastWorkout.date, today()) : null;
+      const busy = S().all('events', e => e.date === today() && e.section !== 'personal').length;
+      if (gap == null || gap >= 3) out.push({ id: 'wo-' + today(), section: 'personal', level: 'info', icon: '🏃', text: gap == null ? 'هنوز ورزشی ثبت نکرده‌اید. با روزی بیست دقیقه پیاده‌روی تند شروع کنیم؟' : `${A.J.toFa(gap)} روز است ورزش نکرده‌اید. ${busy >= 3 ? 'امروز پرمشغله است؛ پانزده دقیقه پیاده‌روی بین جلسات هم کافی است.' : 'امروز سی دقیقه پیاده‌روی یا نرمش در برنامه بگذارید.'}` });
+      const d = s[s.length - 1];
+      if (mins(A.J.nowTime()) > 15 * 60 && d.water < 4) out.push({ id: 'wa-' + today(), section: 'personal', level: 'info', icon: '💧', text: `امروز ${A.J.toFa(d.water)} لیوان آب ثبت شده است. تا شب دست‌کم چهار لیوان دیگر بنوشید.` });
+      if (!d.meals.some(m => /صبحانه/.test(m.meal)) && mins(A.J.nowTime()) > 11 * 60 && mins(A.J.nowTime()) < 13 * 60) out.push({ id: 'bf-' + today(), section: 'personal', level: 'info', icon: '🍳', text: 'صبحانه ثبت نشده است. اگر نخورده‌اید، پیش از جلسات بعدی میان‌وعده‌ای پروتئینی بخورید.' });
+      return out;
+    },
+    function screenRules() {
+      const out = [], s = A.Personal.series(8), d = s[s.length - 1];
+      const prev = s.slice(0, -1).filter(x => x.screen);
+      if (d.screen && prev.length >= 3) {
+        const avg = prev.reduce((n, x) => n + x.screen, 0) / prev.length;
+        if (d.screen > avg * 1.4 && d.screen > 180) out.push({ id: 'sc-' + today(), section: 'personal', level: 'warn', icon: '📱', text: `کار با گوشی امروز ${A.Personal.fmtMin(d.screen)} بوده، حدود ${A.J.toFa(Math.round((d.screen / avg - 1) * 100))}٪ بیشتر از میانگین هفته.` });
+      }
+      const y = s[s.length - 2];
+      if (y && y.usage[0] && y.usage[0].lastUse && mins(y.usage[0].lastUse) > 60 && mins(y.usage[0].lastUse) < 300) out.push({ id: 'late-' + today(), section: 'personal', level: 'info', icon: '🌃', text: `دیشب تا ساعت ${A.J.toFa(y.usage[0].lastUse)} با گوشی کار کرده‌اید. حالت «خواب» گوشی را از یک ساعت پیش از خواب فعال کنید.` });
+      return out;
+    },
+    function medsRules() {
+      return A.Personal.medsDueToday().filter(x => x.late && !x.taken).map(x => ({ id: `md-${x.med.id}-${x.time}-${today()}`, section: 'personal', level: 'warn', icon: '💊', text: `داروی ${x.med.name} ساعت ${A.J.toFa(x.time)} هنوز علامت نخورده است.`, go: '#/health' }));
+    }
+  ];
+
+  const Sec = {
+    RULES,
+    insights(section) {
+      const dismissed = new Set(S().all('dismissed').map(d => d.id));
+      let all = [];
+      RULES.forEach(r => { try { all = all.concat(r() || []); } catch (e) { console.warn('rule', r.name, e); } });
+      const order = { danger: 0, warn: 1, info: 2, good: 3 };
+      return all.filter(i => !dismissed.has(i.id) && (!section || i.section === section)).sort((a, b) => order[a.level] - order[b.level]);
+    },
+    dismiss(id) { S().put('dismissed', { id }); },
+
+    agenda(date = today(), section) {
+      const ev = S().all('events', e => e.date === date && (!section || (e.section || 'legal') === section)).map(e => ({ kind: 'event', time: e.time || '', rec: e }));
+      const dl = section === 'personal' ? [] : S().all('deadlines', d => d.dueDate === date && !d.done).map(d => ({ kind: 'deadline', time: '', rec: d }));
+      const meds = section === 'legal' || date !== today() ? [] : A.Personal.medsDueToday().map(m => ({ kind: 'med', time: m.time, rec: m }));
+      return [...dl, ...ev, ...meds].sort((a, b) => (a.time || '00').localeCompare(b.time || '00'));
+    },
+
+    // گزارش صبحگاهی متنی (بدون هوش مصنوعی)
+    briefing(section) {
+      const ag = this.agenda(today(), section), ins = this.insights(section);
+      const name = S().setting('ownerName', 'آقای جانکی');
+      const h = new Date().getHours();
+      const hi = h < 12 ? 'صبح بخیر' : h < 17 ? 'روز بخیر' : 'عصر بخیر';
+      const parts = [`${hi} ${name}.`];
+      if (section !== 'personal') {
+        const hear = ag.filter(a => a.kind === 'event' && a.rec.kind === 'hearing').length;
+        const dl = ag.filter(a => a.kind === 'deadline').length;
+        parts.push(ag.length ? `امروز ${A.J.toFa(ag.length)} مورد در برنامه دارید${hear ? '، از جمله ' + A.J.toFa(hear) + ' جلسه‌ی رسیدگی' : ''}${dl ? ' و ' + A.J.toFa(dl) + ' مهلت که امروز تمام می‌شود' : ''}.` : 'امروز جلسه یا مهلتی ثبت نشده است.');
+      } else {
+        const d = A.Personal.day();
+        parts.push(d.sleep && d.sleep.minutes ? `دیشب ${A.Personal.fmtMin(d.sleep.minutes)} خوابیدید.` : 'خواب دیشب هنوز ثبت نشده است.');
+      }
+      const crit = ins.filter(i => i.level === 'danger').length;
+      if (crit) parts.push(`${A.J.toFa(crit)} مورد فوری نیاز به توجه دارد.`);
+      return parts.join(' ');
+    },
+
+    // خلاصه‌ی وضعیت برای گفتگو با Claude
+    contextForAI() {
+      const t = today();
+      const ev = S().all('events', e => e.date >= A.J.addDays(t, -1) && e.date <= A.J.addDays(t, 14)).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time))
+        .map(e => `${A.J.format(e.date)} ${e.time || ''} | ${e.title} | ${e.section || 'legal'}${e.caseId && S().get('cases', e.caseId) ? ' | پرونده: ' + S().get('cases', e.caseId).title : ''}`).join('\n');
+      const dl = A.Deadlines.upcoming(20).map(d => `${A.J.format(d.dueDate)} | ${d.title}${d.caseId && S().get('cases', d.caseId) ? ' | ' + S().get('cases', d.caseId).title : ''}`).join('\n');
+      const cases = S().all('cases', c => c.status === 'active').slice(0, 120).map(c => `${c.title} | ${c.caseNumber || '-'} | شعبه ${c.branch || '-'} ${c.court || ''} | ${c.stage || ''} | موکل: ${c.client || '-'}`).join('\n');
+      const tasks = S().all('tasks', x => !x.done).slice(0, 40).map(x => `${x.title}${x.due ? ' | تا ' + A.J.format(x.due) : ''} | ${x.section}`).join('\n');
+      const pd = A.Personal.series(7).map(d => `${A.J.format(d.date, 'day')}: خواب ${d.sleep && d.sleep.minutes ? A.Personal.fmtMin(d.sleep.minutes) : '-'}، ورزش ${d.workoutMin} دقیقه، آب ${d.water} لیوان، گوشی ${d.screen ? A.Personal.fmtMin(d.screen) : '-'}، قدم ${d.steps || '-'}`).join('\n');
+      const ins = this.insights().slice(0, 12).map(i => '- ' + i.text).join('\n');
+      return `امروز: ${A.J.format(t, 'long')}، ساعت ${A.J.toFa(A.J.nowTime())}
+جلسات و قرارها (۱۴ روز آینده):\n${ev || '-'}
+مهلت‌های قانونی:\n${dl || '-'}
+پرونده‌های جاری:\n${cases || '-'}
+کارهای باز:\n${tasks || '-'}
+هفت روز اخیر شخصی:\n${pd}
+هشدارهای منشی:\n${ins || '-'}`;
+    }
+  };
+  A.Secretary = Sec;
+})(window.App);
+
+</script>
+  <script>/* js/core/chat.js */
+/* گفتگو با منشی (Claude)
+   متن گفتگو فقط در حافظه است و ذخیره نمی‌شود. فقط نتیجه‌هایی که شما تأیید کنید به شکل اقدام ثبت می‌شوند. */
+(function (A) {
+  const SYSTEM = () => `تو «منشی» هستی: منشی، مدیر برنامه و مربی شخصی ${A.Store.setting('ownerName', 'آقای علی جانکی')}، وکیل پایه‌یک دادگستری و مشاور شرکت‌های تجاری.
+لحن تو محترمانه، گرم، کوتاه و طبیعی فارسی است. پیش‌قدم و خلاق باش: تداخل‌ها، خطرها، فرصت‌ها و کارهای فراموش‌شده را خودت گوشزد کن و پیشنهاد عملی بده.
+در امور شخصی نقش مربی سلامت و سبک زندگی را داری؛ بر پایه‌ی توصیه‌های پذیرفته‌شده‌ی علمی نظر بده. تشخیص پزشکی نده و اگر نشانه‌ای جدی یا مداوم مطرح شد، مراجعه به پزشک را توصیه کن.
+در امور حقوقی پاسخ را مستند و دقیق بده و از حدس بپرهیز؛ اما وظیفه‌ی تو نوشتن لایحه و دادخواست نیست، مدیریت کارها و موعدهاست.
+
+وضعیت فعلی:
+${A.Secretary.contextForAI()}
+
+ثبت اطلاعات:
+هر وقت در گفتگو چیزی قابل ثبت پیدا شد (تاریخ، جلسه، نام، مهلت، کار، مشاوره، ثبت خواب و خوراک و ورزش و…) یا کاربر خواست چیزی ذخیره شود، در پایان پاسخت یک بلوک بگذار:
+\`\`\`actions
+[{"type":"...","payload":{...}}]
+\`\`\`
+فقط چیزهایی را پیشنهاد کن که واقعاً باید ثبت شوند؛ کاربر پیش از ثبت آن‌ها را تأیید می‌کند. تاریخ‌ها شمسی YYYY/MM/DD.
+${A.Actions.schemaForAI()}`;
+
+  function splitActions(text) {
+    const m = text.match(/```actions\s*([\s\S]*?)```/);
+    let actions = [];
+    if (m) { try { actions = JSON.parse(m[1]); } catch (e) { actions = []; } }
+    return { text: text.replace(/```actions[\s\S]*?```/g, '').trim(), actions: Array.isArray(actions) ? actions : [] };
+  }
+
+  const Chat = {
+    messages: [], // فقط در حافظه
+    reset() { this.messages = []; },
+    async send(userText, attachments = []) {
+      const content = attachments.length ? [...attachments, { type: 'text', text: userText || 'این را ببین.' }] : userText;
+      this.messages.push({ role: 'user', content });
+      const trimmed = this.messages.slice(-24);
+      const raw = await A.AI.call({ system: SYSTEM(), messages: trimmed, maxTokens: 1800 });
+      const r = splitActions(raw);
+      this.messages.push({ role: 'assistant', content: raw });
+      return r;
+    },
+    async wrapUp() {
+      return this.send('گفتگو را جمع‌بندی کن: نتیجه‌ها را در یکی دو جمله بگو و همه‌ی مواردی را که باید ثبت شوند در بلوک actions بیاور.');
+    },
+
+    // تبدیل خروجی یک گفتگوی Claude (از Export data) به اقدام‌ها
+    async extractFromConversation(title, text) {
+      const sys = `از متن گفتگوی زیر که میان یک وکیل و Claude انجام شده، اطلاعات پرونده‌ها و موعدها را استخراج کن.
+فقط داده‌های واقعی و صریح را بیاور، حدس نزن. امروز ${A.J.format(A.J.today())} است. رویدادهای گذشته را به‌عنوان جلسه ثبت نکن مگر برای سابقه‌ی پرونده در add_note.
+${A.Actions.schemaForAI()}
+فقط یک آرایه‌ی JSON از اقدام‌ها برگردان. اگر چیزی نبود [] برگردان.`;
+      const raw = await A.AI.call({ system: sys, maxTokens: 3000, messages: [{ role: 'user', content: `عنوان گفتگو: ${title}\n\n${text.slice(0, 60000)}` }] });
+      const m = raw.match(/\[[\s\S]*\]/);
+      try { return m ? JSON.parse(m[0]) : []; } catch (e) { return []; }
+    },
+    // conversations.json خروجی claude.ai
+    parseExport(json) {
+      const arr = Array.isArray(json) ? json : json.conversations || [];
+      const legal = /پرونده|دادخواست|لایحه|شعبه|موکل|ابلاغ|رأی|رای|دادگاه|شکوائیه|شکواییه|اجرائیه|وکالت|جلسه|مهلت/;
+      return arr.map(c => {
+        const msgs = c.chat_messages || c.messages || [];
+        const text = msgs.map(m => `${m.sender === 'human' ? 'وکیل' : 'Claude'}: ${m.text || (m.content || []).map(x => x.text || '').join(' ')}`).join('\n');
+        return { id: c.uuid || c.id, title: c.name || c.title || 'بی‌عنوان', date: c.created_at, text, legal: legal.test(text) };
+      }).filter(c => c.text.trim());
+    }
+  };
+  A.Chat = Chat;
+})(window.App);
+
+</script>
+  <script>/* js/ui/ui.js */
+/* ابزارهای رابط کاربری: برگه‌ی پایین، پیام کوتاه، فرم‌ها، مسیریاب و گفتار */
+(function (A) {
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const e = A.esc;
+
+  const EMBLEM = `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="color:var(--gold)"><path d="M32 8v46"/><path d="M20 54h24"/><path d="M14 18h36"/><circle cx="32" cy="12" r="3" fill="currentColor"/><path d="M14 18l-8 18a8 6 0 0 0 16 0z"/><path d="M50 18l-8 18a8 6 0 0 0 16 0z"/></svg>`;
+
+  const UI = {
+    $, $$, EMBLEM,
+    toast(msg, ms = 2600) {
+      const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
+      document.body.appendChild(t); setTimeout(() => t.remove(), ms);
+    },
+    sheet(title, html, { onMount, wide } = {}) {
+      const o = document.createElement('div'); o.className = 'overlay';
+      o.innerHTML = `<div class="sheet"${wide ? ' style="max-width:720px"' : ''}><div class="hd"><h2>${e(title)}</h2><button class="iconbtn" data-close>✕</button></div><div class="sb">${html}</div></div>`;
+      const close = () => o.remove();
+      o.addEventListener('click', ev => { if (ev.target === o || ev.target.closest('[data-close]')) close(); });
+      document.body.appendChild(o);
+      if (onMount) onMount(o.querySelector('.sb'), close);
+      return close;
+    },
+    confirm(text) { return new Promise(res => { UI.sheet('تأیید', `<p>${e(text)}</p><div class="row"><button class="btn gold" id="y">بله</button><button class="btn" data-close id="n">خیر</button></div>`, { onMount: (el, close) => { $('#y', el).onclick = () => { close(); res(true); }; $('#n', el).onclick = () => res(false); } }); }); },
+
+    /* فرم ساده از روی تعریف فیلدها: {name,label,type(text|date|time|select|textarea|number|check),options,value} */
+    form(fields, values = {}) {
+      return fields.map(f => {
+        const v = values[f.name] != null ? values[f.name] : (f.value != null ? f.value : '');
+        if (f.type === 'row') return `<div class="cols">${UI.form(f.fields, values)}</div>`;
+        if (f.type === 'check') return `<label class="check field"><input type="checkbox" name="${f.name}" ${v ? 'checked' : ''}> ${e(f.label)}</label>`;
+        let input;
+        if (f.type === 'select') input = `<select class="input" name="${f.name}">${f.options.map(o => { const [ov, ol] = Array.isArray(o) ? o : [o, o]; return `<option value="${e(ov)}" ${String(ov) === String(v) ? 'selected' : ''}>${e(ol)}</option>`; }).join('')}</select>`;
+        else if (f.type === 'textarea') input = `<textarea class="input" name="${f.name}" placeholder="${e(f.ph || '')}">${e(v)}</textarea>`;
+        else if (f.type === 'date') input = `<input class="input" name="${f.name}" data-date inputmode="numeric" placeholder="۱۴۰۵/۰۹/۲۰" value="${e(v && /^\d{4}-\d{2}-\d{2}$/.test(v) && +v.slice(0, 4) > 1900 ? A.J.format(v) : v)}">`;
+        else if (f.type === 'time') input = `<input class="input" name="${f.name}" type="time" value="${e(v)}">`;
+        else input = `<input class="input" name="${f.name}" type="${f.type === 'number' ? 'text' : 'text'}" ${f.type === 'number' ? 'inputmode="numeric"' : ''} placeholder="${e(f.ph || '')}" value="${e(v)}">`;
+        return `<div class="field"><label>${e(f.label)}</label>${input}</div>`;
+      }).join('');
+    },
+    read(el) {
+      const o = {};
+      $$('[name]', el).forEach(i => {
+        if (i.type === 'checkbox') o[i.name] = i.checked;
+        else if (i.dataset.date !== undefined) o[i.name] = i.value ? A.J.parse(i.value) : null;
+        else o[i.name] = i.value.trim();
+      });
+      return o;
+    },
+
+    // ---------- مسیریاب ----------
+    routes: {},
+    route(pattern, render) { this.routes[pattern] = render; },
+    current: null,
+    go(hash) { location.hash = hash; },
+    render() {
+      if (!A.Store.unlocked) return;
+      const h = location.hash.slice(1) || '/' + (localStorage.getItem('monshi.section') || 'legal');
+      for (const [p, fn] of Object.entries(this.routes)) {
+        const re = new RegExp('^' + p.replace(/:(\w+)/g, '([^/]+)') + '$');
+        const m = h.match(re);
+        if (m) {
+          this.current = p;
+          // هر صفحه بخش خودش را دارد؛ تقویم و کارها و منشی و تنظیمات بخش فعلی را نگه می‌دارند
+          const sec = /^\/(legal|cases|case|deadlines|clients|finance|documents)/.test(h) ? 'legal' : /^\/(personal|health)/.test(h) ? 'personal' : null;
+          if (sec && sec !== this.section()) { this.setSection(sec); if (A.Shell && A.Shell.nav) A.Shell.nav(); }
+          const view = $('#view');
+          view.innerHTML = '';
+          try { fn(view, ...m.slice(1).map(decodeURIComponent)); } catch (err) { console.error(err); view.innerHTML = `<div class="card">خطا در نمایش: ${e(err.message)}</div>`; }
+          A.emit('routed', h);
+          window.scrollTo(0, 0);
+          return;
+        }
+      }
+      this.go('/legal');
+    },
+    refresh: null,
+
+    // ---------- گفتار به متن ----------
+    // صدا در برنامه ذخیره نمی‌شود؛ فقط متن حاصل به کار می‌رود.
+    voice(onText, onState = () => {}) {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { UI.toast('مرورگر این دستگاه تبدیل گفتار به متن را پشتیبانی نمی‌کند'); return null; }
+      const r = new SR(); r.lang = 'fa-IR'; r.interimResults = true; r.continuous = true;
+      let finalText = '';
+      r.onresult = ev => {
+        let interim = '';
+        for (let i = ev.resultIndex; i < ev.results.length; i++) {
+          if (ev.results[i].isFinal) finalText += ev.results[i][0].transcript + ' ';
+          else interim += ev.results[i][0].transcript;
+        }
+        onText(finalText + interim, false);
+      };
+      r.onerror = ev => { onState('error'); if (ev.error === 'not-allowed') UI.toast('اجازه‌ی میکروفون داده نشده است'); else if (ev.error === 'network') UI.toast('سرویس گفتار مرورگر در دسترس نیست؛ متن را تایپ کنید'); };
+      r.onend = () => { onState('end'); onText(finalText.trim(), true); };
+      r.start(); onState('start');
+      return r;
+    },
+
+    caseName(id) { const c = id && A.Store.get('cases', id); return c ? c.title : ''; },
+    money(n) { return A.J.toFa(Number(n || 0).toLocaleString('en')); },
+    section() { return localStorage.getItem('monshi.section') || 'legal'; },
+    setSection(s) { localStorage.setItem('monshi.section', s); document.body.dataset.section = s; }
+  };
+  A.UI = UI;
+})(window.App);
+
+</script>
+  <script>/* js/ui/views/shell.js */
+/* پوسته: صفحه‌ی قفل، نوار بالا، ناوبری پایین، ورود سریع با دوربین و اجزای مشترک نمایش */
+(function (A) {
+  const { UI } = A, e = A.esc, $ = UI.$;
+
+  // ---------- اجزای مشترک ----------
+  const V = A.Views = {
+    eventItem(ev) {
+      const c = ev.caseId && A.Store.get('cases', ev.caseId);
+      const kind = { hearing: 'رسیدگی', expert: 'کارشناسی', meeting: 'قرار', consult: 'مشاوره', client: 'موکل', personal: 'شخصی', other: '' }[ev.kind] || '';
+      return `<div class="item" data-ev="${ev.id}"><div class="when">${ev.time ? A.J.toFa(ev.time) : '—'}</div><div class="body"><div class="t">${e(A.J.toFa(ev.title))}</div><div class="s">${[kind && `<span class="pill${ev.kind === 'hearing' ? '' : ' info'}">${kind}</span>`, c && e(c.title), ev.location && '📍 ' + e(ev.location)].filter(Boolean).join(' · ')}</div></div></div>`;
+    },
+    deadlineItem(d) {
+      const left = A.J.diffDays(A.J.today(), d.dueDate), u = A.Deadlines.urgency(d), c = d.caseId && A.Store.get('cases', d.caseId);
+      const num = left < 0 ? `${A.J.toFa(-left)}<small>روز گذشته</small>` : left === 0 ? `امروز<small>آخرین روز</small>` : `${A.J.toFa(left)}<small>روز مانده</small>`;
+      return `<div class="dl ${u}" data-dl="${d.id}"><div class="count">${num}</div><div class="body" style="flex:1"><div class="t" style="font-weight:600">${e(A.J.toFa(d.title))}</div><div class="s muted small">${c ? e(c.title) + ' · ' : ''}آخرین روز اقدام ${A.J.format(d.dueDate, 'long')}${d.shifted ? ' (به‌خاطر تعطیل جابه‌جا شد)' : ''}</div><div class="s muted small">${e(d.law || '')}</div></div></div>`;
+    },
+    insights(section, max = 6) {
+      const list = A.Secretary.insights(section).slice(0, max);
+      if (!list.length) return `<div class="empty">✨ همه‌چیز مرتب است. منشی موردی برای هشدار نمی‌بیند.</div>`;
+      return list.map(i => `<div class="insight ${i.level}" data-ins="${e(i.id)}"><div class="ic">${i.icon}</div><div class="tx">${e(i.text)}<div class="ops">${i.act ? `<button class="btn sm gold" data-ins-act>انجام بده</button>` : ''}${i.go ? `<button class="btn sm" data-ins-go="${e(i.go)}">مشاهده</button>` : ''}</div></div><button class="x" title="دیده شد" data-ins-x>✕</button></div>`).join('');
+    },
+    bindInsights(root, section) {
+      const list = A.Secretary.insights(section);
+      root.querySelectorAll('[data-ins]').forEach(el => {
+        const ins = list.find(i => i.id === el.dataset.ins);
+        el.querySelector('[data-ins-x]').onclick = ev => { ev.stopPropagation(); A.Secretary.dismiss(el.dataset.ins); el.remove(); };
+        const go = el.querySelector('[data-ins-go]'); if (go) go.onclick = () => UI.go(go.dataset.insGo.slice(1));
+        const act = el.querySelector('[data-ins-act]');
+        if (act && ins) act.onclick = () => { const r = A.Actions.apply(ins.act); if (ins.eventId && r) A.Store.put('tasks', { id: r.id, eventId: ins.eventId }); A.Secretary.dismiss(ins.id); UI.toast('ثبت شد'); UI.refresh(); };
+      });
+    },
+    bindItems(root) {
+      root.querySelectorAll('[data-ev]').forEach(el => el.onclick = () => A.Editors.event(A.Store.get('events', el.dataset.ev)));
+      root.querySelectorAll('[data-dl]').forEach(el => el.onclick = () => A.Editors.deadline(A.Store.get('deadlines', el.dataset.dl)));
+      root.querySelectorAll('[data-case]').forEach(el => el.onclick = () => UI.go('/case/' + el.dataset.case));
+    },
+    bars(values, labels, cls = '', fmt = v => A.J.toFa(v)) {
+      const max = Math.max(1, ...values);
+      return `<div class="bars ${cls}">${values.map((v, i) => `<div class="b" title="${fmt(v)}"><i style="height:${Math.round((v / max) * 100)}%"></i>${labels[i]}</div>`).join('')}</div>`;
+    }
+  };
+
+  // ---------- صفحه‌ی قفل ----------
+  A.Shell = {
+    async lockScreen() {
+      document.body.innerHTML = `<div class="lock"><div class="lock-card"><div class="emblem">${UI.EMBLEM}</div><h1>منشی</h1><div class="sub">دفتر کار هوشمند وکیل</div><div id="lockbody"></div><p class="muted small" style="margin-top:22px">نسخه‌ی ${A.J.toFa(A.version)}</p></div></div>`;
+      const body = $('#lockbody');
+      const hasVault = await A.Store.hasVault();
+      if (hasVault) {
+        body.innerHTML = `<div class="field"><input class="input" id="pw" type="password" placeholder="رمز ورود" autocomplete="current-password" style="text-align:center"></div><button class="btn gold block" id="go">ورود</button><div class="muted small" id="msg" style="margin-top:10px"></div>`;
+        const go = async () => {
+          $('#msg').textContent = 'در حال باز کردن…';
+          try {
+            await A.Store.unlock($('#pw').value);
+            if (A.Google.configured() && navigator.onLine) A.Google.signIn(true).then(() => A.Sync.run()).catch(err => console.warn('google', err));
+          } catch (err) { $('#msg').textContent = err.message === 'bad-password' ? 'رمز نادرست است' : err.message; }
+        };
+        $('#go').onclick = go; $('#pw').onkeydown = ev => ev.key === 'Enter' && go(); $('#pw').focus();
+        return;
+      }
+      // دستگاه تازه
+      body.innerHTML = `<p>برای شروع، حساب گوگل خود را وصل کنید تا اطلاعات دستگاه‌های دیگر هم بیاید.</p>
+        <div class="field"><input class="input" id="gcid" placeholder="شناسه‌ی OAuth گوگل (Client ID)" value="${e(A.Google.clientId() || '')}" dir="ltr"></div>
+        <button class="btn gold block" id="g">ورود با گوگل (${e(A.config.allowedEmail)})</button>
+        <div class="section-title">یا</div>
+        <button class="btn block" id="local">شروع روی همین دستگاه، بدون گوگل</button>
+        <div class="muted small" id="msg" style="margin-top:10px"></div>`;
+      $('#g').onclick = async () => {
+        const id = $('#gcid').value.trim(); if (id) localStorage.setItem('monshi.gcid', id);
+        if (!A.Google.configured()) { $('#msg').textContent = 'شناسه‌ی OAuth را وارد کنید (راهنما را ببینید).'; return; }
+        $('#msg').textContent = 'اتصال به گوگل…';
+        try {
+          await A.Google.signIn(true);
+          const pack = await A.Sync.fetchRemotePack();
+          if (pack) this.askPassword('اطلاعات شما در Drive پیدا شد. رمز ورود را وارد کنید:', pw => A.Store.adoptPack(pack, pw).then(() => A.Sync.run()));
+          else this.newPassword(true);
+        } catch (err) {
+          $('#msg').textContent = err.message === 'wrong-account' ? `فقط حساب ${A.config.allowedEmail} اجازه‌ی ورود دارد.` : err.message === 'google-unreachable' ? 'گوگل در دسترس نیست. می‌توانید فعلاً روی همین دستگاه شروع کنید.' : 'خطا: ' + err.message;
+        }
+      };
+      $('#local').onclick = () => this.newPassword(false);
+    },
+    askPassword(text, fn) {
+      $('#lockbody').innerHTML = `<p>${e(text)}</p><div class="field"><input class="input" id="pw" type="password" placeholder="رمز ورود" style="text-align:center"></div><button class="btn gold block" id="go">باز کردن</button><div class="muted small" id="msg"></div>`;
+      const go = async () => { try { await fn($('#pw').value); } catch (err) { $('#msg').textContent = err.message === 'bad-password' ? 'رمز نادرست است' : err.message; } };
+      $('#go').onclick = go; $('#pw').onkeydown = ev => ev.key === 'Enter' && go();
+    },
+    newPassword(withGoogle) {
+      $('#lockbody').innerHTML = `<p>یک رمز ثابت برای ورود بگذارید. همه‌ی اطلاعات با این رمز رمزنگاری می‌شود و بدون آن قابل بازیابی نیست.</p>
+        <div class="field"><input class="input" id="p1" type="password" placeholder="رمز (دست‌کم ۶ نویسه)" style="text-align:center"></div>
+        <div class="field"><input class="input" id="p2" type="password" placeholder="تکرار رمز" style="text-align:center"></div>
+        <button class="btn gold block" id="go">ساخت دفتر</button><div class="muted small" id="msg"></div>`;
+      $('#go').onclick = async () => {
+        const a = $('#p1').value, b = $('#p2').value;
+        if (a.length < 6) return $('#msg').textContent = 'رمز کوتاه است';
+        if (a !== b) return $('#msg').textContent = 'دو رمز یکسان نیستند';
+        await A.Store.create(a);
+        const gcid = localStorage.getItem('monshi.gcid'); if (gcid) A.Store.setSetting('googleClientId', gcid);
+        if (withGoogle) A.Sync.run();
+      };
+    },
+
+    // ---------- چارچوب اصلی ----------
+    frame() {
+      document.body.innerHTML = `<div class="app">
+        <header class="topbar">
+          <div class="brand">${UI.EMBLEM}<span>منشی</span></div>
+          <div class="seg" id="seg"><button data-s="legal">وکالتی</button><button data-s="personal" class="p">شخصی</button></div>
+          <div class="spacer"></div>
+          <button class="iconbtn" id="syncBtn" title="هماهنگ‌سازی"><span class="sync-dot" id="syncDot"></span></button>
+          <button class="iconbtn" id="lockBtn" title="قفل">🔒</button>
+        </header>
+        <main id="view"></main>
+      </div>
+      <nav class="bottomnav"><div class="in" id="nav"></div></nav>`;
+      $('#seg').onclick = ev => { const s = ev.target.dataset.s; if (!s) return; UI.setSection(s); UI.go('/' + s); this.nav(); };
+      $('#lockBtn').onclick = () => A.Store.lock();
+      $('#syncBtn').onclick = () => A.Sync.run({ interactive: true }).then(() => UI.toast(A.Sync.status === 'ok' ? 'هماهنگ شد' : A.Google.configured() ? 'هماهنگ‌سازی انجام نشد' : 'گوگل در تنظیمات وصل نشده است'));
+      A.on('sync', s => { const d = $('#syncDot'); if (d) d.className = 'sync-dot ' + (s === 'ok' ? 'ok' : s === 'running' ? 'running' : s.startsWith('error') ? 'err' : ''); });
+      this.nav();
+    },
+    nav() {
+      const s = UI.section();
+      document.body.dataset.section = s;
+      UI.$$('#seg button').forEach(b => b.classList.toggle('on', b.dataset.s === s));
+      const items = s === 'legal'
+        ? [['/legal', '🏛', 'داشبورد'], ['/calendar', '🗓', 'تقویم'], ['FAB'], ['/cases', '📁', 'پرونده‌ها'], ['/chat', '💬', 'منشی']]
+        : [['/personal', '🌿', 'داشبورد'], ['/calendar', '🗓', 'برنامه'], ['FAB'], ['/health', '❤️', 'سلامت'], ['/chat', '💬', 'منشی']];
+      $('#nav').innerHTML = items.map(([p, ic, l]) => p === 'FAB' ? `<button class="fab" id="fab" title="ورود سریع">＋</button>` : `<button class="nav-i" data-p="${p}"><span class="ic">${ic}</span>${l}</button>`).join('');
+      UI.$$('#nav .nav-i').forEach(b => b.onclick = () => UI.go(b.dataset.p));
+      $('#fab').onclick = () => this.quickAdd();
+      this.markNav();
+    },
+    markNav() { const h = location.hash.slice(1); UI.$$('#nav .nav-i').forEach(b => b.classList.toggle('on', h.startsWith(b.dataset.p))); },
+
+    // ---------- ورود سریع ----------
+    quickAdd() {
+      const s = UI.section();
+      const legal = [['camera', '📷', 'عکس سند'], ['voice', '🎙', 'گفتن'], ['event', '🗓', 'جلسه'], ['deadline', '⏳', 'مهلت'], ['case', '📁', 'پرونده'], ['task', '✅', 'کار'], ['consult', '💬', 'مشاوره'], ['money', '💰', 'مالی']];
+      const personal = [['voice', '🎙', 'گفتن'], ['sleep', '🌙', 'خواب'], ['meal', '🍽', 'غذا'], ['workout', '🏃', 'ورزش'], ['water', '💧', 'یک لیوان آب'], ['metric', '📈', 'وزن و…'], ['ptask', '✅', 'کار شخصی'], ['pevent', '🗓', 'قرار شخصی']];
+      const list = s === 'legal' ? legal : personal;
+      UI.sheet('ورود سریع', `<div class="quick" style="grid-template-columns:repeat(4,1fr)">${list.map(([k, ic, l]) => `<button data-k="${k}"><span class="ic">${ic}</span>${l}</button>`).join('')}</div>
+        <input type="file" id="cam" accept="image/*,application/pdf" capture="environment" class="hidden"><input type="file" id="gal" accept="image/*,application/pdf" multiple class="hidden">
+        ${s === 'legal' ? '<button class="btn block" id="galBtn" style="margin-top:12px">🖼 انتخاب چند عکس یا PDF از گالری</button>' : ''}`, {
+        onMount: (el, close) => {
+          const handle = files => { close(); A.Shell.processFiles([...files]); };
+          $('#cam', el).onchange = ev => handle(ev.target.files);
+          $('#gal', el).onchange = ev => handle(ev.target.files);
+          const gb = $('#galBtn', el); if (gb) gb.onclick = () => $('#gal', el).click();
+          el.querySelectorAll('[data-k]').forEach(b => b.onclick = () => {
+            const k = b.dataset.k;
+            if (k === 'camera') return $('#cam', el).click();
+            close();
+            const E = A.Editors;
+            ({
+              voice: () => A.Shell.voiceCapture(),
+              event: () => E.event({ section: 'legal', kind: 'hearing' }), deadline: () => E.deadline({}), case: () => E.case({}),
+              task: () => E.task({ section: 'legal' }), consult: () => E.consultation({}), money: () => E.finance({}),
+              sleep: () => E.sleep(), meal: () => E.meal(), workout: () => E.workout(),
+              water: () => { A.Store.put('metrics', { date: A.J.today(), kind: 'water', value: 1, time: A.J.nowTime() }); UI.toast('💧 یک لیوان آب ثبت شد'); UI.refresh(); },
+              metric: () => E.metric(), ptask: () => E.task({ section: 'personal' }), pevent: () => E.event({ section: 'personal', kind: 'personal' })
+            })[k]();
+          });
+        }
+      });
+    },
+
+    // پردازش عکس‌ها: ثبت خودکار یا نمایش برای تأیید
+    async processFiles(files) {
+      for (const f of files) {
+        const close = UI.sheet('خواندن سند', `<div class="row"><div class="sync-dot running"></div><span id="st">آماده‌سازی…</span></div>`);
+        let res;
+        try { res = await A.Intake.analyze(f, msg => { const s = document.getElementById('st'); if (s) s.textContent = msg; }); }
+        catch (err) { close(); UI.toast('⚠️ ' + err.message, 4000); continue; }
+        close();
+        if (A.Intake.canAutoApply(res)) {
+          const r = A.Intake.commit(res, res.actions);
+          UI.toast(`✅ ${res.docLabel || 'سند'} ثبت شد${r.caseRec ? ' در پرونده‌ی ' + r.caseRec.title : ''}${r.failed.length ? ' (' + A.J.toFa(r.failed.length) + ' مورد نیاز به بررسی)' : ''}`, 4200);
+        } else await this.review(res);
+        UI.refresh();
+      }
+    },
+    review(res) {
+      return new Promise(done => {
+        const acts = res.actions || [];
+        UI.sheet(res.docLabel || 'بررسی سند', `
+          <div class="row" style="align-items:flex-start">${res.thumb ? `<img class="thumb" src="${res.thumb}">` : ''}<div style="flex:1"><div class="small">${e(res.summary || '')}</div>
+          <div class="muted small">${res.source === 'ai' ? '🤖 خوانده‌شده با Claude' : '🔍 خوانده‌شده با OCR داخلی'}${res.matchedCase ? ' · پرونده: ' + e(res.matchedCase) : ''}</div></div></div>
+          <div class="section-title">اقدام‌های پیشنهادی</div>
+          <div id="acts">${acts.length ? acts.map((a, i) => `<label class="prop"><input type="checkbox" data-i="${i}" checked><span class="d"><b>${e(A.Actions.label(a))}</b> ${e(A.Actions.describe(a))}${a.payload && a.payload.needsConfirmDate ? `<br><span class="small">تاریخ ابلاغ: <input class="input" style="width:130px;padding:4px 8px;display:inline-block" data-nd="${i}" value="${A.J.format(A.J.today())}"></span>` : ''}</span></label>`).join('') : '<div class="empty">اقدامی شناسایی نشد. می‌توانید سند را به پرونده‌ای پیوست کنید.</div>'}</div>
+          <div class="field" style="margin-top:10px"><label>پیوست به پرونده</label><select class="input" id="caseSel"><option value="">— خودکار —</option>${A.Store.all('cases').map(c => `<option value="${c.id}">${e(c.title)}</option>`).join('')}</select></div>
+          ${res.rawText ? `<details class="small muted"><summary>متن خوانده‌شده</summary><div style="white-space:pre-wrap">${e(res.rawText.slice(0, 2500))}</div></details>` : ''}
+          <div class="row" style="margin-top:12px"><button class="btn gold" id="ok">ثبت</button><button class="btn" data-close>انصراف</button></div>`, {
+          onMount: (el, close) => {
+            $('#ok', el).onclick = () => {
+              const chosen = $('#caseSel', el).value;
+              const sel = acts.map((a, i) => ({ a: A.clone(a), i })).filter(x => el.querySelector(`[data-i="${x.i}"]`).checked).map(x => {
+                const nd = el.querySelector(`[data-nd="${x.i}"]`);
+                if (nd) { x.a.payload.notifyDate = nd.value; delete x.a.payload.needsConfirmDate; }
+                if (chosen && x.a.type !== 'add_case') x.a.payload.caseRef = chosen;
+                return x.a;
+              });
+              if (chosen) res.matchedCase = chosen;
+              const r = A.Intake.commit(res, sel);
+              if (chosen) A.Store.put('documents', { id: r.doc.id, caseId: chosen });
+              close();
+              UI.toast(r.failed.length ? `ثبت شد؛ ${A.J.toFa(r.failed.length)} مورد خطا داشت: ${r.failed[0].e}` : '✅ ثبت شد', 3500);
+              done(); UI.refresh();
+            };
+            el.closest('.overlay').addEventListener('click', ev => { if (ev.target.closest('[data-close]') || ev.target.classList.contains('overlay')) done(); });
+          }
+        });
+      });
+    },
+
+    // گفتن آزاد: متن به منشی داده می‌شود؛ بدون هوش مصنوعی به یادداشت تبدیل می‌شود
+    voiceCapture() {
+      let rec = null, text = '';
+      UI.sheet('بگویید', `<p class="muted small">صدا ذخیره نمی‌شود. فقط نتیجه‌ای که تأیید کنید ثبت می‌شود.</p>
+        <textarea class="input" id="vt" placeholder="مثلاً: فردا ساعت ده جلسه‌ی کارشناسی پرونده‌ی رحیمی در شعبه‌ی ۱۲ دارم"></textarea>
+        <div class="row" style="margin-top:10px"><button class="btn mic" id="mic">🎙 شروع</button><button class="btn gold" id="send">بفرست به منشی</button></div>`, {
+        onMount: (el, close) => {
+          const mic = $('#mic', el), vt = $('#vt', el);
+          mic.onclick = () => {
+            if (rec) { rec.stop(); return; }
+            rec = UI.voice(t => { text = t; vt.value = t; }, st => { mic.classList.toggle('on', st === 'start'); mic.textContent = st === 'start' ? '⏹ پایان' : '🎙 شروع'; if (st !== 'start') rec = null; });
+          };
+          $('#send', el).onclick = async () => {
+            const t = vt.value.trim(); if (!t) return;
+            if (rec) rec.stop();
+            if (!A.AI.available()) { A.Actions.apply({ type: 'add_note', payload: { text: t, section: UI.section() } }); close(); UI.toast('بدون Claude به‌صورت یادداشت ثبت شد'); UI.refresh(); return; }
+            $('#send', el).disabled = true; $('#send', el).textContent = 'در حال فهم…';
+            try {
+              A.Chat.reset();
+              const r = await A.Chat.send(t + '\n(این یک ورود سریع است؛ پاسخ را در یک جمله بده و موارد قابل ثبت را در بلوک actions بیاور.)');
+              close(); A.Chat.reset();
+              A.Shell.confirmActions(r.text, r.actions);
+            } catch (err) { $('#send', el).disabled = false; $('#send', el).textContent = 'بفرست به منشی'; UI.toast(err.message); }
+          };
+        }
+      });
+    },
+    confirmActions(text, actions) {
+      UI.sheet('منشی', `<p>${e(text)}</p>${actions.length ? actions.map((a, i) => `<label class="prop"><input type="checkbox" data-i="${i}" checked><span class="d"><b>${e(A.Actions.label(a))}</b> ${e(A.Actions.describe(a))}</span></label>`).join('') + '<div class="row" style="margin-top:12px"><button class="btn gold" id="ok">ثبت</button><button class="btn" data-close>انصراف</button></div>' : ''}`, {
+        onMount: (el, close) => {
+          const ok = $('#ok', el); if (!ok) return;
+          ok.onclick = () => { const sel = actions.filter((a, i) => el.querySelector(`[data-i="${i}"]`).checked); const r = A.Actions.applyAll(sel); close(); UI.toast(r.failed.length ? 'برخی موارد ثبت نشد: ' + r.failed[0].e : '✅ ثبت شد'); UI.refresh(); };
+        }
+      });
+    }
+  };
+})(window.App);
+
+</script>
+  <script>/* js/ui/views/editors.js */
+/* ویرایشگرهای دستی رکوردها. هر ویرایشگر از تعریف فیلدها ساخته می‌شود تا افزودن فیلد تازه ساده باشد. */
+(function (A) {
+  const { UI } = A, e = A.esc;
+  const caseOptions = () => [['', '— بدون پرونده —'], ...A.Store.all('cases').sort((a, b) => a.title.localeCompare(b.title, 'fa')).map(c => [c.id, c.title])];
+
+  function editor(title, col, fields, rec, { normalize, afterSave, extraButtons = '' } = {}) {
+    const isNew = !rec || !rec.id;
+    UI.sheet(title, `<form id="f">${UI.form(fields, rec || {})}</form>
+      <div class="row" style="margin-top:6px"><button class="btn gold" id="save">ذخیره</button>${!isNew ? '<button class="btn ghost" id="del" style="color:var(--danger)">حذف</button>' : ''}${extraButtons}</div>`, {
+      onMount: (el, close) => {
+        el.querySelector('#save').onclick = () => {
+          let v = UI.read(el.querySelector('#f'));
+          if (normalize) { v = normalize(v, rec); if (!v) return; }
+          const saved = A.Store.put(col, Object.assign(isNew ? {} : { id: rec.id }, rec && isNew ? rec : {}, v));
+          if (afterSave) afterSave(saved, isNew);
+          close(); UI.toast('ذخیره شد'); UI.refresh();
+        };
+        const d = el.querySelector('#del');
+        if (d) d.onclick = async () => { if (await UI.confirm('حذف شود؟')) { A.Store.remove(col, rec.id); close(); UI.refresh(); } };
+        el.querySelectorAll('[data-extra]').forEach(b => b.onclick = () => { close(); A.Editors[b.dataset.extra](rec); });
+      }
+    });
+  }
+  const need = (v, k, msg) => { if (!v[k]) { UI.toast(msg); return false; } return true; };
+
+  A.Editors = {
+    case(rec) {
+      editor(rec && rec.id ? 'ویرایش پرونده' : 'پرونده‌ی تازه', 'cases', [
+        { name: 'title', label: 'عنوان پرونده', ph: 'مثلاً مطالبه‌ی وجه چک - رحیمی' },
+        { type: 'row', fields: [{ name: 'client', label: 'موکل' }, { name: 'opponent', label: 'طرف مقابل' }] },
+        { type: 'row', fields: [{ name: 'caseNumber', label: 'شماره‌ی پرونده', type: 'number' }, { name: 'archiveNumber', label: 'شماره‌ی بایگانی', type: 'number' }] },
+        { type: 'row', fields: [{ name: 'branch', label: 'شعبه' }, { name: 'court', label: 'مرجع', ph: 'دادگاه عمومی حقوقی' }] },
+        { type: 'row', fields: [{ name: 'city', label: 'شهر' }, { name: 'field', label: 'نوع', type: 'select', options: [['civil', 'حقوقی'], ['criminal', 'کیفری'], ['family', 'خانواده'], ['administrative', 'دیوان عدالت اداری'], ['registry', 'ثبتی'], ['commercial', 'تجاری'], ['other', 'سایر']] }] },
+        { type: 'row', fields: [{ name: 'role', label: 'سمت موکل', type: 'select', options: ['', 'خواهان', 'خوانده', 'شاکی', 'متهم', 'تجدیدنظرخواه', 'تجدیدنظرخوانده', 'محکوم‌له', 'محکوم‌علیه', 'ثالث'] }, { name: 'stage', label: 'مرحله', type: 'select', options: ['دادسرا', 'بدوی', 'تجدیدنظر', 'فرجام', 'اعاده‌ی دادرسی', 'اجرای احکام', 'مشاوره', 'مختومه'] }] },
+        { name: 'subject', label: 'خواسته / موضوع' },
+        { type: 'row', fields: [{ name: 'fee', label: 'حق‌الوکاله‌ی توافقی (ریال)', type: 'number' }, { name: 'status', label: 'وضعیت', type: 'select', options: [['active', 'جاری'], ['waiting', 'در انتظار'], ['archived', 'مختومه']], value: 'active' }] },
+        { name: 'notes', label: 'یادداشت', type: 'textarea' }
+      ], rec, {
+        normalize: v => { if (!v.title) v.title = [v.subject, v.client].filter(Boolean).join(' - '); if (!v.title) { UI.toast('عنوان یا موکل را وارد کنید'); return null; } v.fee = Number(A.J.toEn(v.fee).replace(/\D/g, '')) || 0; return v; },
+        afterSave: s => { if (s.client) A.Actions.ensureClient(s.client); }
+      });
+    },
+    event(rec = {}) {
+      editor(rec.id ? 'ویرایش' : (rec.section === 'personal' ? 'قرار شخصی' : 'جلسه / قرار'), 'events', [
+        { name: 'title', label: 'عنوان', ph: rec.section === 'personal' ? 'مثلاً دندانپزشکی' : 'مثلاً جلسه‌ی رسیدگی' },
+        { type: 'row', fields: [{ name: 'date', label: 'تاریخ', type: 'date', value: A.J.today() }, { name: 'time', label: 'ساعت', type: 'time' }] },
+        ...(rec.section === 'personal' ? [] : [{ type: 'row', fields: [{ name: 'kind', label: 'نوع', type: 'select', options: [['hearing', 'جلسه‌ی رسیدگی'], ['expert', 'کارشناسی'], ['meeting', 'قرار کاری'], ['consult', 'مشاوره'], ['client', 'جلسه با موکل'], ['other', 'سایر']] }, { name: 'caseId', label: 'پرونده', type: 'select', options: caseOptions() }] }]),
+        { type: 'row', fields: [{ name: 'location', label: 'محل' }, { name: 'duration', label: 'مدت (دقیقه)', type: 'number', value: 60 }] },
+        { name: 'notes', label: 'یادداشت', type: 'textarea' }
+      ], rec, {
+        normalize: v => { if (!need(v, 'title', 'عنوان را وارد کنید') || !need(v, 'date', 'تاریخ نامعتبر است')) return null; v.duration = Number(A.J.toEn(v.duration)) || 60; v.section = rec.section || 'legal'; if (v.section === 'personal') v.kind = 'personal'; return v; }
+      });
+    },
+    deadline(rec = {}) {
+      const rules = A.Deadlines.RULES.map(r => [r.id, `${r.title}${r.law ? ' — ' + r.law : ''}`]);
+      editor(rec.id ? 'مهلت قانونی' : 'مهلت تازه', 'deadlines', [
+        { name: 'ruleId', label: 'نوع مهلت', type: 'select', options: rules, value: 'civil-appeal' },
+        { type: 'row', fields: [{ name: 'notifyDate', label: 'تاریخ ابلاغ', type: 'date', value: A.J.today() }, { name: 'days', label: 'روز (فقط مهلت دلخواه)', type: 'number', value: 10 }] },
+        { name: 'abroad', label: 'ذی‌نفع مقیم خارج از کشور است', type: 'check' },
+        { name: 'caseId', label: 'پرونده', type: 'select', options: caseOptions() },
+        { name: 'title', label: 'عنوان (اختیاری)' },
+        { name: 'done', label: 'اقدام انجام شد', type: 'check' },
+        { name: 'notes', label: 'یادداشت', type: 'textarea' }
+      ], rec, {
+        normalize: v => {
+          if (!need(v, 'notifyDate', 'تاریخ ابلاغ نامعتبر است')) return null;
+          const c = A.Deadlines.compute(v.notifyDate, v.ruleId !== 'custom' ? v.ruleId : Number(A.J.toEn(v.days)) || 10, v.abroad);
+          return Object.assign(v, { title: v.title || c.title, law: c.law, days: c.days, periodEnd: c.periodEnd, dueDate: c.lastAction, shifted: c.shifted, critical: true });
+        },
+        afterSave: (s, isNew) => { UI.toast(`آخرین روز اقدام: ${A.J.format(s.dueDate, 'long')}`, 4000); if (isNew) A.Store.put('tasks', { title: 'اقدام: ' + s.title, due: A.J.addDays(s.dueDate, -2), caseId: s.caseId, section: 'legal', priority: 'high', deadlineId: s.id }); if (s.done) A.Store.all('tasks', t => t.deadlineId === s.id).forEach(t => A.Store.put('tasks', { id: t.id, done: true })); }
+      });
+    },
+    task(rec = {}) {
+      editor(rec.id ? 'کار' : 'کار تازه', 'tasks', [
+        { name: 'title', label: 'کار' },
+        { type: 'row', fields: [{ name: 'due', label: 'موعد', type: 'date' }, { name: 'priority', label: 'اولویت', type: 'select', options: [['high', 'بالا'], ['normal', 'عادی'], ['low', 'پایین']], value: 'normal' }] },
+        ...(rec.section === 'personal' ? [] : [{ name: 'caseId', label: 'پرونده', type: 'select', options: caseOptions() }]),
+        { name: 'done', label: 'انجام شد', type: 'check' },
+        { name: 'notes', label: 'یادداشت', type: 'textarea' }
+      ], rec, { normalize: v => need(v, 'title', 'عنوان کار را وارد کنید') ? Object.assign(v, { section: rec.section || 'legal' }) : null });
+    },
+    client(rec = {}) {
+      editor(rec.id ? 'موکل' : 'موکل تازه', 'clients', [
+        { name: 'name', label: 'نام' }, { type: 'row', fields: [{ name: 'phone', label: 'تلفن', type: 'number' }, { name: 'nationalId', label: 'کد ملی', type: 'number' }] },
+        { name: 'company', label: 'شرکت / سمت' }, { name: 'address', label: 'نشانی' }, { name: 'notes', label: 'یادداشت', type: 'textarea' }
+      ], rec, { normalize: v => need(v, 'name', 'نام را وارد کنید') ? v : null });
+    },
+    consultation(rec = {}) {
+      editor('مشاوره', 'consultations', [
+        { type: 'row', fields: [{ name: 'client', label: 'مراجع' }, { name: 'date', label: 'تاریخ', type: 'date', value: A.J.today() }] },
+        { name: 'subject', label: 'موضوع' }, { name: 'summary', label: 'خلاصه و نتیجه', type: 'textarea' },
+        { type: 'row', fields: [{ name: 'fee', label: 'حق‌المشاوره (ریال)', type: 'number' }, { name: 'followUp', label: 'تاریخ پیگیری', type: 'date' }] }
+      ], rec, { normalize: v => { if (!need(v, 'client', 'نام مراجع را وارد کنید')) return null; v.fee = Number(A.J.toEn(v.fee).replace(/\D/g, '')) || 0; const cl = A.Actions.ensureClient(v.client); v.clientId = cl.id; return v; } });
+    },
+    finance(rec = {}) {
+      editor('تراکنش مالی', 'finance', [
+        { type: 'row', fields: [{ name: 'kind', label: 'نوع', type: 'select', options: [['receive', 'دریافت حق‌الوکاله'], ['check', 'چک دریافتی'], ['expense', 'هزینه‌ی پرونده'], ['fee', 'طلب / قسط آینده']] }, { name: 'amount', label: 'مبلغ (ریال)', type: 'number' }] },
+        { type: 'row', fields: [{ name: 'date', label: 'تاریخ', type: 'date', value: A.J.today() }, { name: 'dueDate', label: 'سررسید', type: 'date' }] },
+        { type: 'row', fields: [{ name: 'client', label: 'از / به' }, { name: 'status', label: 'وضعیت', type: 'select', options: [['done', 'انجام‌شده'], ['pending', 'در انتظار'], ['bounced', 'برگشتی']] }] },
+        { name: 'caseId', label: 'پرونده', type: 'select', options: caseOptions() }, { name: 'notes', label: 'شرح' }
+      ], rec, { normalize: v => { v.amount = Number(A.J.toEn(v.amount).replace(/\D/g, '')) || 0; if (!v.amount) { UI.toast('مبلغ را وارد کنید'); return null; } if (v.kind === 'check' && !rec.id && v.status === 'done') v.status = 'pending'; return v; } });
+    },
+    sleep(rec) {
+      const d = rec || A.Store.all('sleep', s => s.date === A.J.today())[0] || {};
+      const inf = A.Personal.inferSleep();
+      editor('خواب', 'sleep', [
+        { name: 'date', label: 'تاریخ بیداری', type: 'date', value: A.J.today() },
+        { type: 'row', fields: [{ name: 'bed', label: 'ساعت خواب', type: 'time', value: inf ? inf.bed : '' }, { name: 'wake', label: 'ساعت بیداری', type: 'time', value: inf ? inf.wake : '' }] },
+        { name: 'quality', label: 'کیفیت', type: 'select', options: [['', '—'], ['5', 'عالی'], ['4', 'خوب'], ['3', 'متوسط'], ['2', 'بد'], ['1', 'خیلی بد']] }
+      ], d, { normalize: v => Object.assign(v, { minutes: A.Personal.duration(v.bed, v.wake), source: 'manual' }) });
+    },
+    meal(rec = {}) {
+      editor('وعده‌ی غذا', 'meals', [
+        { type: 'row', fields: [{ name: 'meal', label: 'وعده', type: 'select', options: ['صبحانه', 'میان‌وعده', 'ناهار', 'عصرانه', 'شام'] }, { name: 'time', label: 'ساعت', type: 'time', value: A.J.nowTime() }] },
+        { name: 'desc', label: 'چه خوردید؟' }, { name: 'quality', label: 'ارزیابی', type: 'select', options: [['', '—'], ['سالم', 'سالم'], ['متعادل', 'متعادل'], ['سنگین', 'سنگین'], ['فست‌فود', 'فست‌فود']] },
+        { name: 'date', label: 'تاریخ', type: 'date', value: A.J.today() }
+      ], rec);
+    },
+    workout(rec = {}) {
+      editor('ورزش', 'workouts', [
+        { type: 'row', fields: [{ name: 'kind', label: 'نوع', type: 'select', options: ['پیاده‌روی', 'دویدن', 'باشگاه', 'شنا', 'دوچرخه', 'نرمش و کشش', 'یوگا', 'فوتبال', 'سایر'] }, { name: 'minutes', label: 'مدت (دقیقه)', type: 'number', value: 30 }] },
+        { type: 'row', fields: [{ name: 'intensity', label: 'شدت', type: 'select', options: ['سبک', 'متوسط', 'شدید'], value: 'متوسط' }, { name: 'date', label: 'تاریخ', type: 'date', value: A.J.today() }] }
+      ], rec, { normalize: v => Object.assign(v, { minutes: Number(A.J.toEn(v.minutes)) || 30 }) });
+    },
+    metric(rec = {}) {
+      editor('شاخص سلامت', 'metrics', [
+        { type: 'row', fields: [{ name: 'kind', label: 'شاخص', type: 'select', options: [['weight', 'وزن (کیلوگرم)'], ['bp', 'فشار خون'], ['mood', 'حال (۱ تا ۵)'], ['energy', 'انرژی (۱ تا ۵)'], ['steps', 'قدم'], ['water', 'آب (لیوان)']] }, { name: 'value', label: 'مقدار' }] },
+        { name: 'date', label: 'تاریخ', type: 'date', value: A.J.today() }
+      ], rec, { normalize: v => need(v, 'value', 'مقدار را وارد کنید') ? Object.assign(v, { value: A.J.toEn(v.value), time: A.J.nowTime() }) : null });
+    },
+    med(rec = {}) {
+      editor('دارو', 'meds', [
+        { name: 'name', label: 'نام دارو' }, { name: 'dose', label: 'مقدار مصرف' },
+        { name: 'timesText', label: 'ساعت‌های مصرف (با فاصله)', ph: '08:00 20:00', value: (rec.times || []).join(' ') },
+        { name: 'active', label: 'در حال مصرف', type: 'check', value: true }, { name: 'notes', label: 'یادداشت (دستور پزشک)' }
+      ], rec, { normalize: v => { if (!need(v, 'name', 'نام دارو را وارد کنید')) return null; v.times = A.J.toEn(v.timesText).split(/[\s،,]+/).filter(t => /^\d{1,2}:\d{2}$/.test(t)).map(t => t.padStart(5, '0')); delete v.timesText; return v; } });
+    },
+    habit(rec = {}) {
+      editor('عادت', 'habits', [{ name: 'title', label: 'عادت روزانه', ph: 'مثلاً ده دقیقه مطالعه‌ی غیرحقوقی' }, { name: 'active', label: 'فعال', type: 'check', value: true }], rec, { normalize: v => need(v, 'title', 'عنوان را وارد کنید') ? v : null });
+    },
+    note(rec = {}) {
+      editor('یادداشت', 'notes', [{ name: 'text', label: 'متن', type: 'textarea' }, ...(rec.section === 'personal' ? [] : [{ name: 'caseId', label: 'پرونده', type: 'select', options: caseOptions() }])], rec, { normalize: v => need(v, 'text', 'متن خالی است') ? Object.assign(v, { section: rec.section || 'legal', date: rec.date || A.J.today() }) : null });
+    }
+  };
+})(window.App);
+
+</script>
+  <script>/* js/ui/views/common.js */
+/* صفحه‌های مشترک: تقویم، کارها و گزارش هوشمند */
+(function (A) {
+  const { UI, Views: V } = A, e = A.esc, S = A.Store, J = A.J;
+
+  V.taskList = tasks => tasks.length ? `<div class="list">${tasks.map(t => `<div class="item" data-task="${t.id}"><input type="checkbox" data-done="${t.id}" ${t.done ? 'checked' : ''} style="margin-top:6px"><div class="body"><div class="t" style="${t.done ? 'text-decoration:line-through;opacity:.6' : ''}">${t.priority === 'high' ? '🔴 ' : ''}${e(t.title)}</div><div class="s">${[t.due && `<span class="pill ${t.due < J.today() && !t.done ? 'danger' : ''}">${J.relative(t.due)}</span>`, t.caseId && e(UI.caseName(t.caseId))].filter(Boolean).join(' · ')}</div></div></div>`).join('')}</div>` : '<div class="empty">کار بازی نیست.</div>';
+  V.bindTasks = root => {
+    root.querySelectorAll('[data-done]').forEach(cb => { cb.onclick = ev => ev.stopPropagation(); cb.onchange = () => { S.put('tasks', { id: cb.dataset.done, done: cb.checked, doneAt: cb.checked ? Date.now() : null }); const t = S.get('tasks', cb.dataset.done); if (t.deadlineId && cb.checked) S.put('deadlines', { id: t.deadlineId, done: true }); UI.refresh(); }; });
+    root.querySelectorAll('[data-task]').forEach(el => el.onclick = () => A.Editors.task(S.get('tasks', el.dataset.task)));
+  };
+
+  // گزارش خلاق Claude برای امروز
+  V.smartBrief = async section => {
+    if (!A.AI.available()) { UI.toast('Claude در دسترس نیست؛ گزارش داخلی نمایش داده شد'); return; }
+    const close = UI.sheet('گزارش هوشمند', '<div class="row"><span class="sync-dot running"></span> منشی در حال بررسی برنامه است…</div>');
+    try {
+      const prompt = section === 'personal'
+        ? 'بر پایه‌ی داده‌های شخصی و برنامه‌ی کاری، یک گزارش کوتاه و گرم برای امروز بنویس: وضعیت خواب و تحرک و تغذیه و کار با گوشی، سه پیشنهاد عملی و خلاقانه برای امروز که با جلسات کاری جور باشد، و یک نکته‌ی انگیزشی. حداکثر ۱۲۰ کلمه. اگر لازم است چیزی ثبت شود در بلوک actions بیاور.'
+        : 'یک گزارش صبحگاهی کوتاه برای امروز بنویس: مهم‌ترین کارها به ترتیب اولویت، خطرها (مهلت‌ها و تداخل‌ها)، و دو پیشنهاد هوشمندانه برای مدیریت بهتر روز. حداکثر ۱۵۰ کلمه. اگر کار تازه‌ای لازم است در بلوک actions پیشنهاد بده.';
+      A.Chat.reset();
+      const r = await A.Chat.send(prompt);
+      A.Chat.reset(); close();
+      A.Shell.confirmActions(r.text, r.actions);
+    } catch (err) { close(); UI.toast(err.message); }
+  };
+
+  // ---------- تقویم ----------
+  UI.route('/calendar', view => {
+    const sec = UI.section();
+    let cur = J.isoToJ(J.today()), sel = J.today(), filter = 'all';
+    const draw = () => {
+      const first = J.jToIso(cur.jy, cur.jm, 1), len = J.monthLength(cur.jy, cur.jm);
+      const startDow = (J.weekday(first) + 1) % 7; // شنبه = ۰
+      const cells = [];
+      for (let i = 0; i < startDow; i++) cells.push('<div></div>');
+      for (let d = 1; d <= len; d++) {
+        const iso = J.jToIso(cur.jy, cur.jm, d);
+        const evs = S.all('events', x => x.date === iso && (filter === 'all' || (x.section || 'legal') === filter));
+        const dls = filter === 'personal' ? [] : S.all('deadlines', x => x.dueDate === iso && !x.done);
+        const dots = [...dls.map(() => '<i class="x"></i>'), ...evs.slice(0, 3).map(x => `<i class="${x.section === 'personal' ? 'p' : ''}"></i>`)].slice(0, 4).join('');
+        cells.push(`<div class="d ${A.Deadlines.isHoliday(iso) ? 'off' : ''} ${iso === J.today() ? 'today' : ''} ${iso === sel ? 'sel' : ''}" data-d="${iso}">${J.toFa(d)}<span class="dots">${dots}</span></div>`);
+      }
+      const ag = A.Secretary.agenda(sel).filter(a => a.kind !== 'med' && (filter === 'all' || (a.kind === 'deadline' ? filter === 'legal' : (a.rec.section || 'legal') === filter)));
+      view.innerHTML = `<div class="row" style="margin:6px 0"><button class="iconbtn" id="next">›</button><h1 style="flex:1;text-align:center">${J.months[cur.jm - 1]} ${J.toFa(cur.jy)}</h1><button class="iconbtn" id="prev">‹</button></div>
+        <div class="tabs" id="flt"><button data-f="all">همه</button><button data-f="legal">وکالتی</button><button data-f="personal">شخصی</button><button id="todayBtn">امروز</button></div>
+        <div class="card"><div class="cal">${['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'].map(x => `<div class="h">${x}</div>`).join('')}${cells.join('')}</div></div>
+        <div class="card" style="margin-top:12px"><h2>${J.format(sel, 'long')} <span class="act"><button class="btn sm gold" id="add">＋</button></span></h2><div class="list" id="dl">${ag.length ? ag.map(a => a.kind === 'event' ? V.eventItem(a.rec) : V.deadlineItem(a.rec)).join('') : '<div class="empty">برنامه‌ای ثبت نشده است.</div>'}</div></div>`;
+      UI.$$('#flt [data-f]').forEach(b => b.classList.toggle('on', b.dataset.f === filter));
+      UI.$('#flt').onclick = ev => { if (ev.target.dataset.f) { filter = ev.target.dataset.f; draw(); } };
+      UI.$('#todayBtn').onclick = () => { cur = J.isoToJ(J.today()); sel = J.today(); draw(); };
+      UI.$('#prev').onclick = () => { cur = cur.jm === 1 ? { jy: cur.jy - 1, jm: 12 } : { jy: cur.jy, jm: cur.jm - 1 }; draw(); };
+      UI.$('#next').onclick = () => { cur = cur.jm === 12 ? { jy: cur.jy + 1, jm: 1 } : { jy: cur.jy, jm: cur.jm + 1 }; draw(); };
+      view.querySelectorAll('[data-d]').forEach(el => el.onclick = () => { sel = el.dataset.d; draw(); });
+      UI.$('#add').onclick = () => A.Editors.event({ section: sec, kind: sec === 'personal' ? 'personal' : 'hearing', date: sel });
+      V.bindItems(view);
+    };
+    draw();
+  });
+
+  // ---------- کارها ----------
+  UI.route('/tasks', view => {
+    let tab = UI.section();
+    const draw = () => {
+      const open = S.all('tasks', t => !t.done && (tab === 'all' || (t.section || 'legal') === tab)).sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999'));
+      const done = S.all('tasks', t => t.done && (tab === 'all' || (t.section || 'legal') === tab)).sort((a, b) => (b.doneAt || 0) - (a.doneAt || 0)).slice(0, 15);
+      view.innerHTML = `<div class="row" style="margin:6px 0"><h1 style="flex:1">کارها</h1><button class="btn gold sm" id="add">＋ کار</button></div>
+        <div class="tabs" id="tb"><button data-t="legal">وکالتی</button><button data-t="personal">شخصی</button><button data-t="all">همه</button></div>
+        <div class="card">${V.taskList(open)}</div><div class="section-title">انجام‌شده</div><div class="card">${V.taskList(done)}</div>`;
+      UI.$$('#tb button').forEach(b => b.classList.toggle('on', b.dataset.t === tab));
+      UI.$('#tb').onclick = ev => { if (ev.target.dataset.t) { tab = ev.target.dataset.t; draw(); } };
+      UI.$('#add').onclick = () => A.Editors.task({ section: tab === 'all' ? 'legal' : tab });
+      V.bindTasks(view);
+    };
+    draw();
+  });
+})(window.App);
+
+</script>
+  <script>/* js/ui/views/legal.js */
+/* صفحه‌های بخش وکالتی */
+(function (A) {
+  const { UI, Views: V } = A, e = A.esc, S = A.Store, J = A.J;
+  const ef = s => e(J.toFa(s == null ? '' : s));
+  const fieldName = f => ({ civil: 'حقوقی', criminal: 'کیفری', family: 'خانواده', administrative: 'دیوان', registry: 'ثبتی', commercial: 'تجاری', other: 'سایر' })[f] || '';
+
+  // ---------- داشبورد وکالتی ----------
+  UI.route('/legal', view => {
+    UI.setSection('legal'); A.Shell.nav();
+    const today = J.today();
+    const agenda = A.Secretary.agenda(today, 'legal');
+    const tomorrow = A.Secretary.agenda(J.addDays(today, 1), 'legal');
+    const dls = A.Deadlines.upcoming(6);
+    const active = S.all('cases', c => c.status === 'active');
+    const weekHear = S.all('events', ev => ev.kind === 'hearing' && ev.date >= today && ev.date <= J.addDays(today, 7)).length;
+    const openTasks = S.all('tasks', t => !t.done && t.section !== 'personal');
+    view.innerHTML = `
+      <div class="grid">
+        <div class="card hero"><div class="date">${J.format(today, 'long')}</div><h1 id="brief">${e(A.Secretary.briefing('legal'))}</h1>
+          ${A.AI.enabled() ? '<button class="btn sm" id="smart" style="margin-top:10px">✨ گزارش هوشمند امروز</button>' : ''}
+          <svg class="scale" viewBox="0 0 64 64">${UI.EMBLEM.replace(/<\/?svg[^>]*>/g, '')}</svg></div>
+        <div class="quick">
+          <button id="qcam"><span class="ic">📷</span>عکس سند</button><button id="qvoice"><span class="ic">🎙</span>بگویید</button>
+          <button id="qev"><span class="ic">🗓</span>جلسه</button><button id="qdl"><span class="ic">⏳</span>مهلت</button>
+        </div>
+        <div class="stat-row">
+          <div class="stat"><div class="v">${J.toFa(active.length)}</div><div class="l">پرونده‌ی جاری</div></div>
+          <div class="stat"><div class="v">${J.toFa(weekHear)}</div><div class="l">رسیدگی تا هفت روز</div></div>
+          <div class="stat"><div class="v">${J.toFa(dls.filter(d => A.Deadlines.urgency(d) !== 'ok').length)}</div><div class="l">مهلت نزدیک</div></div>
+          <div class="stat"><div class="v">${J.toFa(openTasks.length)}</div><div class="l">کار باز</div></div>
+        </div>
+        <div class="grid two">
+          <div class="grid">
+            <div class="card"><h2>🗓 برنامه‌ی امروز <a class="act" href="#/calendar">تقویم</a></h2><div class="list" id="ag">${agenda.length ? agenda.map(a => a.kind === 'event' ? V.eventItem(a.rec) : a.kind === 'deadline' ? V.deadlineItem(a.rec) : '').join('') : '<div class="empty">امروز جلسه‌ای ندارید.</div>'}</div>
+              ${tomorrow.length ? `<div class="section-title">فردا</div><div class="list">${tomorrow.map(a => a.kind === 'event' ? V.eventItem(a.rec) : V.deadlineItem(a.rec)).join('')}</div>` : ''}</div>
+            <div class="card"><h2>⏳ مهلت‌های قانونی <a class="act" href="#/deadlines">همه</a></h2>${dls.length ? dls.map(V.deadlineItem).join('') : '<div class="empty">مهلت بازی ثبت نشده است.</div>'}</div>
+          </div>
+          <div class="grid">
+            <div class="card"><h2>🧠 منشی می‌گوید</h2><div id="ins">${V.insights('legal')}</div></div>
+            <div class="card"><h2>✅ کارها <a class="act" href="#/tasks">همه</a></h2>${A.Views.taskList(openTasks.sort((a, b) => (a.due || '9').localeCompare(b.due || '9')).slice(0, 6))}</div>
+            <div class="card"><h2>📚 میان‌برها</h2><div class="row"><a class="btn sm" href="#/cases">پرونده‌ها</a><a class="btn sm" href="#/clients">موکلان و مشاوره</a><a class="btn sm" href="#/finance">مالی</a><a class="btn sm" href="#/documents">اسناد</a><a class="btn sm" href="#/settings">تنظیمات</a></div></div>
+          </div>
+        </div>
+      </div>`;
+    V.bindItems(view); V.bindInsights(view, 'legal'); A.Views.bindTasks(view);
+    UI.$('#qcam').onclick = () => A.Shell.quickAdd();
+    UI.$('#qvoice').onclick = () => A.Shell.voiceCapture();
+    UI.$('#qev').onclick = () => A.Editors.event({ section: 'legal', kind: 'hearing' });
+    UI.$('#qdl').onclick = () => A.Editors.deadline({});
+    const sm = UI.$('#smart'); if (sm) sm.onclick = () => A.Views.smartBrief('legal');
+  });
+
+  // ---------- پرونده‌ها ----------
+  UI.route('/cases', view => {
+    let tab = 'active', q = '';
+    const draw = () => {
+      const list = S.all('cases', c => (tab === 'all' || c.status === tab) && (!q || [c.title, c.client, c.opponent, c.caseNumber, c.archiveNumber, c.branch].join(' ').includes(q)))
+        .sort((a, b) => b.updatedAt - a.updatedAt);
+      UI.$('#cl').innerHTML = list.length ? list.map(c => {
+        const next = S.all('events', ev => ev.caseId === c.id && ev.date >= J.today()).sort((a, b) => a.date.localeCompare(b.date))[0];
+        const dl = S.all('deadlines', d => d.caseId === c.id && !d.done).sort((a, b) => a.dueDate.localeCompare(b.dueDate))[0];
+        return `<div class="item" data-case="${c.id}"><div class="body"><div class="t">${e(c.title)}</div><div class="s">${[fieldName(c.field) && `<span class="pill">${fieldName(c.field)}</span>`, c.stage, c.branch && 'شعبه ' + e(J.toFa(c.branch)), c.caseNumber && J.toFa(c.caseNumber)].filter(Boolean).join(' · ')}</div>
+          <div class="s">${next ? '🏛 ' + J.format(next.date) + ' ' + J.relative(next.date) : ''}${dl ? ` <span class="pill ${A.Deadlines.urgency(dl) === 'ok' ? '' : 'danger'}">⏳ ${J.relative(dl.dueDate)}</span>` : ''}</div></div></div>`;
+      }).join('') : '<div class="empty">پرونده‌ای نیست. عکس یک ابلاغیه را بفرستید تا پرونده خودکار ساخته شود.</div>';
+      V.bindItems(UI.$('#cl'));
+    };
+    view.innerHTML = `<div class="row" style="margin:6px 0"><h1 style="flex:1">پرونده‌ها</h1><button class="btn gold sm" id="add">＋ پرونده</button></div>
+      <input class="input" id="q" placeholder="جستجو: نام، شماره، شعبه…">
+      <div class="tabs" id="tabs"><button data-t="active" class="on">جاری</button><button data-t="waiting">در انتظار</button><button data-t="archived">مختومه</button><button data-t="all">همه</button></div>
+      <div class="card"><div class="list" id="cl"></div></div>`;
+    UI.$('#add').onclick = () => A.Editors.case({});
+    UI.$('#q').oninput = ev => { q = J.toEn(ev.target.value.trim()); draw(); };
+    UI.$('#tabs').onclick = ev => { if (!ev.target.dataset.t) return; tab = ev.target.dataset.t; UI.$$('#tabs button').forEach(b => b.classList.toggle('on', b === ev.target)); draw(); };
+    draw();
+  });
+
+  // ---------- جزئیات پرونده ----------
+  UI.route('/case/:id', (view, id) => {
+    const c = S.get('cases', id); if (!c) { view.innerHTML = '<div class="card">پرونده پیدا نشد.</div>'; return; }
+    const evs = S.all('events', x => x.caseId === id).sort((a, b) => b.date.localeCompare(a.date));
+    const dls = S.all('deadlines', x => x.caseId === id).sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+    const docs = S.all('documents', x => x.caseId === id).sort((a, b) => b.createdAt - a.createdAt);
+    const notes = S.all('notes', x => x.caseId === id).sort((a, b) => b.createdAt - a.createdAt);
+    const tasks = S.all('tasks', x => x.caseId === id);
+    const fin = S.all('finance', x => x.caseId === id);
+    const received = fin.filter(f => f.kind === 'receive' || (f.kind === 'check' && f.status === 'done')).reduce((n, f) => n + f.amount, 0);
+    const expense = fin.filter(f => f.kind === 'expense').reduce((n, f) => n + f.amount, 0);
+    const timeline = [
+      ...evs.map(x => ({ d: x.date, html: `🏛 ${ef(x.title)}${x.time ? ' ساعت ' + J.toFa(x.time) : ''}`, ev: x.id })),
+      ...dls.map(x => ({ d: x.notifyDate, html: `📨 ابلاغ؛ ${ef(x.title)} تا ${J.format(x.dueDate)}${x.done ? ' ✓' : ''}`, dl: x.id })),
+      ...docs.map(x => ({ d: x.date, html: `📄 ${ef(x.title)}: ${ef((x.summary || '').slice(0, 90))}`, doc: x.id })),
+      ...notes.map(x => ({ d: x.date || J.today(), html: `📝 ${ef(x.text.slice(0, 120))}`, note: x.id }))
+    ].filter(x => x.d).sort((a, b) => b.d.localeCompare(a.d));
+    view.innerHTML = `
+      <div class="card hero"><div class="date">${fieldName(c.field)} · ${e(c.stage || '')} ${c.role ? '· موکل ' + e(c.role) : ''}</div><h1>${e(c.title)}</h1>
+        <div class="small" style="margin-top:6px">${[c.caseNumber && 'شماره ' + J.toFa(c.caseNumber), c.archiveNumber && 'بایگانی ' + J.toFa(c.archiveNumber), c.branch && 'شعبه ' + J.toFa(c.branch), c.court, c.city].filter(Boolean).map(e).join(' · ')}</div>
+        <div class="small muted">${c.client ? 'موکل: ' + e(c.client) : ''}${c.opponent ? ' · طرف مقابل: ' + e(c.opponent) : ''}${c.subject ? ' · ' + e(c.subject) : ''}</div>
+        <div class="row" style="margin-top:10px"><button class="btn sm" id="edit">✏️ ویرایش</button><button class="btn sm" id="addEv">＋ جلسه</button><button class="btn sm" id="addDl">＋ مهلت</button><button class="btn sm" id="addNote">＋ یادداشت</button><button class="btn sm" id="addTask">＋ کار</button><button class="btn sm" id="addPay">＋ مالی</button></div></div>
+      <div class="grid two" style="margin-top:12px">
+        <div class="card"><h2>🧭 خط زمانی پرونده</h2><div class="list">${timeline.length ? timeline.map(t => `<div class="item" ${t.ev ? `data-ev="${t.ev}"` : t.dl ? `data-dl="${t.dl}"` : t.doc ? `data-doc="${t.doc}"` : `data-note="${t.note}"`}><div class="when small">${J.format(t.d, 'day')}</div><div class="body">${t.html}</div></div>`).join('') : '<div class="empty">هنوز رویدادی ثبت نشده است.</div>'}</div></div>
+        <div class="grid">
+          <div class="card"><h2>⏳ مهلت‌ها</h2>${dls.filter(d => !d.done).map(V.deadlineItem).join('') || '<div class="empty">مهلت بازی نیست.</div>'}</div>
+          <div class="card"><h2>✅ کارها</h2>${A.Views.taskList(tasks.filter(t => !t.done))}</div>
+          <div class="card"><h2>💰 مالی</h2><div class="stat-row"><div class="stat"><div class="v small">${UI.money(c.fee)}</div><div class="l">حق‌الوکاله‌ی توافقی</div></div><div class="stat"><div class="v small">${UI.money(received)}</div><div class="l">دریافت‌شده</div></div><div class="stat"><div class="v small">${UI.money(Math.max(0, (c.fee || 0) - received))}</div><div class="l">مانده</div></div><div class="stat"><div class="v small">${UI.money(expense)}</div><div class="l">هزینه‌ها</div></div></div></div>
+          ${docs.length ? `<div class="card"><h2>📄 اسناد</h2><div class="row">${docs.map(d => d.thumb ? `<img class="thumb" src="${d.thumb}" data-doc="${d.id}" title="${e(d.title)}">` : `<span class="pill" data-doc="${d.id}">${e(d.title)}</span>`).join('')}</div></div>` : ''}
+        </div>
+      </div>`;
+    V.bindItems(view); A.Views.bindTasks(view);
+    view.querySelectorAll('[data-doc]').forEach(el => el.onclick = () => A.Views.showDoc(el.dataset.doc));
+    view.querySelectorAll('[data-note]').forEach(el => el.onclick = () => A.Editors.note(S.get('notes', el.dataset.note)));
+    UI.$('#edit').onclick = () => A.Editors.case(c);
+    UI.$('#addEv').onclick = () => A.Editors.event({ section: 'legal', kind: 'hearing', caseId: id });
+    UI.$('#addDl').onclick = () => A.Editors.deadline({ caseId: id });
+    UI.$('#addNote').onclick = () => A.Editors.note({ caseId: id, section: 'legal' });
+    UI.$('#addTask').onclick = () => A.Editors.task({ caseId: id, section: 'legal' });
+    UI.$('#addPay').onclick = () => A.Editors.finance({ caseId: id, client: c.client });
+  });
+
+  // ---------- مهلت‌ها ----------
+  UI.route('/deadlines', view => {
+    const open = S.all('deadlines', d => !d.done).sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+    const done = S.all('deadlines', d => d.done).sort((a, b) => b.dueDate.localeCompare(a.dueDate)).slice(0, 30);
+    view.innerHTML = `<div class="row" style="margin:6px 0"><h1 style="flex:1">مهلت‌های قانونی</h1><button class="btn gold sm" id="add">＋ مهلت</button></div>
+      <div class="card">${open.map(V.deadlineItem).join('') || '<div class="empty">مهلت بازی نیست.</div>'}</div>
+      <div class="section-title">انجام‌شده</div><div class="card">${done.map(V.deadlineItem).join('') || '<div class="empty">—</div>'}</div>
+      <p class="muted small">محاسبه بر پایه‌ی مواد ۴۴۳ تا ۴۴۵ ق.آ.د.م انجام می‌شود: روز ابلاغ و روز اقدام جزو مدت نیست و اگر روز آخر تعطیل باشد، نخستین روز کاری پس از آن روز آخر است. تعطیلات قمری هر سال را در تنظیمات وارد کنید.</p>`;
+    V.bindItems(view); UI.$('#add').onclick = () => A.Editors.deadline({});
+  });
+
+  // ---------- موکلان و مشاوره ----------
+  UI.route('/clients', view => {
+    const clients = S.all('clients').sort((a, b) => a.name.localeCompare(b.name, 'fa'));
+    const cons = S.all('consultations').sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, 30);
+    view.innerHTML = `<div class="row" style="margin:6px 0"><h1 style="flex:1">موکلان و مشاوره</h1><button class="btn sm" id="addC">＋ موکل</button><button class="btn gold sm" id="addK">＋ مشاوره</button></div>
+      <div class="grid two"><div class="card"><h2>👤 موکلان</h2><div class="list">${clients.map(c => { const n = S.all('cases', x => x.client && x.client.includes(c.name)).length; return `<div class="item" data-cl="${c.id}"><div class="body"><div class="t">${e(c.name)}</div><div class="s">${[c.phone && J.toFa(c.phone), c.company, n && J.toFa(n) + ' پرونده'].filter(Boolean).map(e).join(' · ')}</div></div>${c.phone ? `<a class="btn sm" href="tel:${e(J.toEn(c.phone))}" onclick="event.stopPropagation()">📞</a>` : ''}</div>`; }).join('') || '<div class="empty">—</div>'}</div></div>
+      <div class="card"><h2>💬 مشاوره‌ها</h2><div class="list">${cons.map(k => `<div class="item" data-k="${k.id}"><div class="when small">${J.format(k.date, 'day')}</div><div class="body"><div class="t">${e(k.client)} · ${e(k.subject)}</div><div class="s">${e((k.summary || '').slice(0, 100))}${k.followUp ? ' · پیگیری ' + J.format(k.followUp) : ''}</div></div></div>`).join('') || '<div class="empty">—</div>'}</div></div></div>`;
+    UI.$('#addC').onclick = () => A.Editors.client({}); UI.$('#addK').onclick = () => A.Editors.consultation({});
+    view.querySelectorAll('[data-cl]').forEach(el => el.onclick = () => A.Editors.client(S.get('clients', el.dataset.cl)));
+    view.querySelectorAll('[data-k]').forEach(el => el.onclick = () => A.Editors.consultation(S.get('consultations', el.dataset.k)));
+  });
+
+  // ---------- مالی ----------
+  UI.route('/finance', view => {
+    const all = S.all('finance').sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    const m = J.isoToJ(J.today()), monthStart = J.jToIso(m.jy, m.jm, 1);
+    const inMonth = all.filter(f => f.date >= monthStart);
+    const rec = inMonth.filter(f => f.kind === 'receive' || (f.kind === 'check' && f.status === 'done')).reduce((n, f) => n + f.amount, 0);
+    const exp = inMonth.filter(f => f.kind === 'expense').reduce((n, f) => n + f.amount, 0);
+    const checks = all.filter(f => f.kind === 'check' && f.status === 'pending').sort((a, b) => (a.dueDate || '').localeCompare(b.dueDate || ''));
+    const owed = S.all('cases', c => c.fee).reduce((n, c) => n + Math.max(0, c.fee - S.all('finance', f => f.caseId === c.id && (f.kind === 'receive' || (f.kind === 'check' && f.status === 'done'))).reduce((x, f) => x + f.amount, 0)), 0);
+    view.innerHTML = `<div class="row" style="margin:6px 0"><h1 style="flex:1">مالی</h1><button class="btn gold sm" id="add">＋ تراکنش</button></div>
+      <div class="stat-row"><div class="stat"><div class="v small">${UI.money(rec)}</div><div class="l">دریافتی ${J.months[m.jm - 1]}</div></div><div class="stat"><div class="v small">${UI.money(exp)}</div><div class="l">هزینه‌ی ${J.months[m.jm - 1]}</div></div><div class="stat"><div class="v small">${UI.money(owed)}</div><div class="l">مانده‌ی حق‌الوکاله‌ها</div></div><div class="stat"><div class="v small">${J.toFa(checks.length)}</div><div class="l">چک در انتظار</div></div></div>
+      <div class="grid two" style="margin-top:12px"><div class="card"><h2>💳 چک‌ها</h2><div class="list">${checks.map(f => `<div class="item" data-f="${f.id}"><div class="when small">${J.format(f.dueDate, 'day')}</div><div class="body"><div class="t">${UI.money(f.amount)} ریال</div><div class="s">${e(f.client || '')} ${f.caseId ? '· ' + e(UI.caseName(f.caseId)) : ''} · ${J.relative(f.dueDate || J.today())}</div></div></div>`).join('') || '<div class="empty">—</div>'}</div></div>
+      <div class="card"><h2>📒 تراکنش‌ها</h2><div class="list">${all.slice(0, 40).map(f => `<div class="item" data-f="${f.id}"><div class="when small">${J.format(f.date, 'day')}</div><div class="body"><div class="t">${({ receive: '⬇️', expense: '⬆️', check: '💳', fee: '🧾' })[f.kind] || ''} ${UI.money(f.amount)}</div><div class="s">${e(f.client || '')} ${f.caseId ? '· ' + e(UI.caseName(f.caseId)) : ''} ${e(f.notes || '')}</div></div></div>`).join('') || '<div class="empty">—</div>'}</div></div></div>`;
+    UI.$('#add').onclick = () => A.Editors.finance({});
+    view.querySelectorAll('[data-f]').forEach(el => el.onclick = () => A.Editors.finance(S.get('finance', el.dataset.f)));
+  });
+
+  // ---------- اسناد ----------
+  UI.route('/documents', view => {
+    const docs = S.all('documents').sort((a, b) => b.createdAt - a.createdAt);
+    view.innerHTML = `<h1 style="margin:6px 0">اسناد دریافتی</h1><div class="card"><div class="list">${docs.map(d => `<div class="item" data-doc="${d.id}">${d.thumb ? `<img class="thumb" src="${d.thumb}">` : ''}<div class="body"><div class="t">${e(d.title)}</div><div class="s">${J.format(d.date)} · ${e(UI.caseName(d.caseId) || 'بدون پرونده')}</div><div class="s">${e((d.summary || '').slice(0, 120))}</div></div></div>`).join('') || '<div class="empty">سندی بارگذاری نشده است.</div>'}</div></div>`;
+    view.querySelectorAll('[data-doc]').forEach(el => el.onclick = () => A.Views.showDoc(el.dataset.doc));
+  });
+
+  A.Views.showDoc = id => {
+    const d = S.get('documents', id); if (!d) return;
+    const f = d.fields || {};
+    UI.sheet(d.title, `${d.thumb ? `<img src="${d.thumb}" style="width:100%;border-radius:12px">` : ''}<p>${e(d.summary || '')}</p>
+      <div class="small muted">${Object.entries(f).filter(([, v]) => v && typeof v !== 'object').map(([k, v]) => `${e(k)}: ${e(J.toFa(v))}`).join(' · ')}</div>
+      <div class="row" style="margin-top:12px">${d.caseId ? `<a class="btn sm" href="#/case/${d.caseId}" data-close>مشاهده‌ی پرونده</a>` : ''}<button class="btn sm ghost" id="del" style="color:var(--danger)">حذف سند</button></div>`, {
+      onMount: (el, close) => { el.querySelector('#del').onclick = () => { S.remove('documents', id); close(); UI.refresh(); }; }
+    });
+  };
+})(window.App);
+
+</script>
+  <script>/* js/ui/views/personal.js */
+/* صفحه‌های بخش شخصی: داشبورد، سلامت و پایش */
+(function (A) {
+  const { UI, Views: V } = A, e = A.esc, S = A.Store, J = A.J, P = A.Personal;
+  const dayLabel = iso => J.weekdayName(iso).slice(0, 1);
+
+  UI.route('/personal', view => {
+    UI.setSection('personal'); A.Shell.nav();
+    const d = P.day(), week = P.series(7);
+    const sleeping = S.setting('sleepStart');
+    const agenda = A.Secretary.agenda(J.today(), 'personal');
+    const workToday = S.all('events', x => x.date === J.today() && x.section !== 'personal').length;
+    const habits = S.all('habits', h => h.active);
+    const meds = P.medsDueToday();
+    const goals = { sleep: S.setting('goalSleep', 450), water: S.setting('goalWater', 8), workout: S.setting('goalWorkout', 30), screen: S.setting('goalScreen', 180) };
+    const pct = (v, g) => Math.min(100, Math.round((v / g) * 100));
+    view.innerHTML = `
+      <div class="grid">
+        <div class="card hero p"><div class="date">${J.format(J.today(), 'long')}</div><h1>${e(A.Secretary.briefing('personal'))}</h1>
+          <div class="small" style="margin-top:4px">${workToday ? `امروز ${J.toFa(workToday)} برنامه‌ی کاری هم دارید.` : 'امروز برنامه‌ی کاری ثبت نشده است.'}</div>
+          <div class="row" style="margin-top:10px">${sleeping ? '<button class="btn sm green" id="wake">☀️ بیدار شدم</button>' : '<button class="btn sm" id="sleepNow">🌙 می‌خوابم</button>'}${A.AI.enabled() ? '<button class="btn sm" id="smart">✨ مربی امروز</button>' : ''}</div></div>
+        <div class="quick">
+          <button id="qw"><span class="ic">💧</span>یک لیوان آب</button><button id="qm"><span class="ic">🍽</span>غذا</button>
+          <button id="qx"><span class="ic">🏃</span>ورزش</button><button id="qv"><span class="ic">🎙</span>بگویید</button>
+        </div>
+        <div class="stat-row">
+          <div class="stat"><div class="v">${P.hm(d.sleep && d.sleep.minutes)}</div><div class="l">خواب دیشب</div><div class="progress"><i style="width:${pct((d.sleep && d.sleep.minutes) || 0, goals.sleep)}%"></i></div></div>
+          <div class="stat"><div class="v">${J.toFa(d.water)}/${J.toFa(goals.water)}</div><div class="l">لیوان آب</div><div class="progress"><i style="width:${pct(d.water, goals.water)}%"></i></div></div>
+          <div class="stat"><div class="v">${J.toFa(d.workoutMin)}</div><div class="l">دقیقه ورزش</div><div class="progress"><i style="width:${pct(d.workoutMin, goals.workout)}%"></i></div></div>
+          <div class="stat"><div class="v">${P.hm(d.screen)}</div><div class="l">کار با گوشی</div><div class="progress"><i style="width:${pct(d.screen, goals.screen)}%;background:${d.screen > goals.screen ? 'var(--warn)' : 'var(--personal)'}"></i></div></div>
+          <div class="stat"><div class="v">${d.steps ? J.toFa(d.steps.toLocaleString('en')) : '—'}</div><div class="l">قدم</div></div>
+          <div class="stat"><div class="v">${d.weight ? J.toFa(d.weight.value) : '—'}</div><div class="l">آخرین وزن</div></div>
+        </div>
+        <div class="grid two">
+          <div class="grid">
+            <div class="card"><h2>🧠 مربی می‌گوید</h2>${V.insights('personal')}</div>
+            <div class="card"><h2>🌙 خواب هفته</h2>${V.bars(week.map(x => (x.sleep && x.sleep.minutes) || 0), week.map(x => dayLabel(x.date)), '', v => P.fmtMin(v))}</div>
+            <div class="card"><h2>📱 کار با گوشی</h2>${week.some(x => x.screen) ? V.bars(week.map(x => x.screen), week.map(x => dayLabel(x.date)), 'gold', v => P.fmtMin(v)) + A.Views.topApps(d) : '<div class="empty">با نصب اپ پایش اندروید، زمان کار با گوشی و برنامه‌ها خودکار اینجا می‌آید.</div>'}</div>
+          </div>
+          <div class="grid">
+            <div class="card"><h2>🗓 برنامه‌ی شخصی امروز <span class="act"><button class="btn sm" id="addEv">＋</button></span></h2><div class="list">${agenda.filter(a => a.kind === 'event').map(a => V.eventItem(a.rec)).join('') || '<div class="empty">—</div>'}</div></div>
+            ${meds.length ? `<div class="card"><h2>💊 داروها</h2><div class="list">${meds.map(m => `<label class="item"><input type="checkbox" data-med="${m.med.id}" data-t="${m.time}" ${m.taken ? 'checked disabled' : ''}><div class="body"><div class="t">${e(m.med.name)} ${e(m.med.dose || '')}</div><div class="s">ساعت ${J.toFa(m.time)}${m.late && !m.taken ? ' <span class="pill warn">عقب افتاده</span>' : ''}</div></div></label>`).join('')}</div></div>` : ''}
+            <div class="card"><h2>🔁 عادت‌های روزانه <span class="act"><button class="btn sm" id="addH">＋</button></span></h2><div class="list">${habits.map(h => `<label class="item"><input type="checkbox" data-h="${h.id}" ${P.habitDone(h.id) ? 'checked' : ''}><div class="body"><div class="t">${e(h.title)}</div><div class="s">${J.toFa(P.series(7).filter(x => P.habitDone(h.id, x.date)).length)} از ۷ روز اخیر</div></div></label>`).join('') || '<div class="empty">عادتی تعریف نشده است.</div>'}</div></div>
+            <div class="card"><h2>🍽 وعده‌های امروز</h2><div class="list">${d.meals.map(m => `<div class="item"><div class="when small">${J.toFa(m.time || '')}</div><div class="body"><div class="t">${e(m.meal)}</div><div class="s">${e(m.desc)} ${m.quality ? '· ' + e(m.quality) : ''}</div></div></div>`).join('') || '<div class="empty">—</div>'}</div></div>
+            <div class="card"><h2>✅ کارهای شخصی</h2>${V.taskList(S.all('tasks', t => !t.done && t.section === 'personal').slice(0, 6))}</div>
+          </div>
+        </div>
+      </div>`;
+    V.bindInsights(view, 'personal'); V.bindItems(view); V.bindTasks(view);
+    const b = (id, fn) => { const el = UI.$('#' + id); if (el) el.onclick = fn; };
+    b('wake', () => { const r = P.wakeNow(); UI.toast(r.minutes ? `خواب ${P.fmtMin(r.minutes)} ثبت شد. روز خوبی داشته باشید ☀️` : 'بیداری ثبت شد'); UI.refresh(); });
+    b('sleepNow', () => { P.sleepNow(); UI.toast('شب بخیر 🌙 صبح «بیدار شدم» را بزنید'); UI.refresh(); });
+    b('smart', () => A.Views.smartBrief('personal'));
+    b('qw', () => { S.put('metrics', { date: J.today(), kind: 'water', value: 1, time: J.nowTime() }); UI.toast('💧 ثبت شد'); UI.refresh(); });
+    b('qm', () => A.Editors.meal()); b('qx', () => A.Editors.workout()); b('qv', () => A.Shell.voiceCapture());
+    b('addEv', () => A.Editors.event({ section: 'personal', kind: 'personal' })); b('addH', () => A.Editors.habit({}));
+    view.querySelectorAll('[data-med]').forEach(cb => cb.onchange = () => { P.takeMed(cb.dataset.med, cb.dataset.t); UI.refresh(); });
+    view.querySelectorAll('[data-h]').forEach(cb => cb.onchange = () => { P.toggleHabit(cb.dataset.h); });
+  });
+
+  A.Views.topApps = d => {
+    const apps = {};
+    d.usage.forEach(u => (u.apps || []).forEach(a => apps[a.label || a.pkg] = (apps[a.label || a.pkg] || 0) + a.minutes));
+    const top = Object.entries(apps).sort((a, b) => b[1] - a[1]).slice(0, 6);
+    if (!top.length) return '';
+    const max = top[0][1];
+    return `<div class="section-title">امروز</div>${top.map(([n, m]) => `<div class="row small" style="margin-bottom:6px"><span style="width:110px">${e(n)}</span><div class="progress" style="flex:1"><i style="width:${(m / max) * 100}%;background:var(--gold)"></i></div><span class="muted">${P.fmtMin(m)}</span></div>`).join('')}${d.usage[0] && d.usage[0].unlocks ? `<div class="muted small">${J.toFa(d.usage.reduce((n, u) => n + u.unlocks, 0))} بار باز کردن قفل · اولین کار ${J.toFa(d.usage[0].firstUse || '')}</div>` : ''}`;
+  };
+
+  // ---------- سلامت ----------
+  UI.route('/health', view => {
+    UI.setSection('personal'); A.Shell.nav();
+    const w14 = P.series(14);
+    const weights = S.all('metrics', m => m.kind === 'weight').sort((a, b) => a.date.localeCompare(b.date)).slice(-12);
+    const workouts = S.all('workouts').sort((a, b) => b.date.localeCompare(a.date)).slice(0, 10);
+    const sleeps = S.all('sleep').sort((a, b) => b.date.localeCompare(a.date)).slice(0, 10);
+    const avg = arr => arr.length ? Math.round(arr.reduce((n, x) => n + x, 0) / arr.length) : 0;
+    const sl = w14.filter(x => x.sleep && x.sleep.minutes).map(x => x.sleep.minutes);
+    const hr = w14.flatMap(x => x.usage.map(u => u.heartRate && u.heartRate.avg).filter(Boolean));
+    view.innerHTML = `<h1 style="margin:6px 0">سلامت و سبک زندگی</h1>
+      <div class="stat-row"><div class="stat"><div class="v small">${P.fmtMin(avg(sl))}</div><div class="l">میانگین خواب ۱۴ روز</div></div>
+      <div class="stat"><div class="v">${J.toFa(w14.reduce((n, x) => n + x.workoutMin, 0))}</div><div class="l">دقیقه ورزش ۱۴ روز</div></div>
+      <div class="stat"><div class="v">${J.toFa(avg(w14.map(x => x.water)))}</div><div class="l">میانگین آب روزانه</div></div>
+      <div class="stat"><div class="v">${hr.length ? J.toFa(avg(hr)) : '—'}</div><div class="l">میانگین ضربان قلب</div></div></div>
+      <div class="grid two" style="margin-top:12px">
+        <div class="grid">
+          <div class="card"><h2>⚖️ روند وزن <span class="act"><button class="btn sm" id="addW">＋</button></span></h2>${weights.length > 1 ? V.bars(weights.map(w => Number(w.value) || 0), weights.map(w => J.format(w.date, 'day').split(' ')[0]), 'gold') : '<div class="empty">برای دیدن روند، وزن را چند بار ثبت کنید.</div>'}</div>
+          <div class="card"><h2>🌙 خواب <span class="act"><button class="btn sm" id="addS">＋</button></span></h2><div class="list">${sleeps.map(s => `<div class="item" data-s="${s.id}"><div class="when small">${J.format(s.date, 'day')}</div><div class="body"><div class="t">${P.fmtMin(s.minutes)}</div><div class="s">${J.toFa(s.bed || '?')} تا ${J.toFa(s.wake || '?')} ${s.source === 'monitor' ? '· 📱 خودکار' : ''}</div></div></div>`).join('') || '<div class="empty">—</div>'}</div></div>
+        </div>
+        <div class="grid">
+          <div class="card"><h2>🏃 ورزش <span class="act"><button class="btn sm" id="addX">＋</button></span></h2><div class="list">${workouts.map(w => `<div class="item" data-x="${w.id}"><div class="when small">${J.format(w.date, 'day')}</div><div class="body"><div class="t">${e(w.kind)}</div><div class="s">${J.toFa(w.minutes)} دقیقه · ${e(w.intensity)}</div></div></div>`).join('') || '<div class="empty">—</div>'}</div></div>
+          <div class="card"><h2>💊 داروها <span class="act"><button class="btn sm" id="addM">＋</button></span></h2><div class="list">${S.all('meds').map(m => `<div class="item" data-m="${m.id}"><div class="body"><div class="t">${e(m.name)} ${e(m.dose || '')}</div><div class="s">${(m.times || []).map(J.toFa).join('، ')} ${m.active ? '' : '· متوقف'}</div></div></div>`).join('') || '<div class="empty">—</div>'}</div></div>
+          <div class="card"><h2>🎯 هدف‌ها</h2><form id="goals">${UI.form([{ type: 'row', fields: [{ name: 'goalSleep', label: 'خواب (دقیقه)', type: 'number' }, { name: 'goalWater', label: 'آب (لیوان)', type: 'number' }] }, { type: 'row', fields: [{ name: 'goalWorkout', label: 'ورزش روزانه (دقیقه)', type: 'number' }, { name: 'goalScreen', label: 'سقف گوشی (دقیقه)', type: 'number' }] }], { goalSleep: S.setting('goalSleep', 450), goalWater: S.setting('goalWater', 8), goalWorkout: S.setting('goalWorkout', 30), goalScreen: S.setting('goalScreen', 180) })}</form><button class="btn sm green" id="saveGoals">ذخیره‌ی هدف‌ها</button></div>
+        </div>
+      </div>
+      <p class="muted small">توصیه‌های این بخش جنبه‌ی مراقبتی و عمومی دارد و جای معاینه و نظر پزشک را نمی‌گیرد.</p>`;
+    UI.$('#addW').onclick = () => A.Editors.metric({ kind: 'weight' });
+    UI.$('#addS').onclick = () => A.Editors.sleep(); UI.$('#addX').onclick = () => A.Editors.workout(); UI.$('#addM').onclick = () => A.Editors.med({});
+    view.querySelectorAll('[data-s]').forEach(el => el.onclick = () => A.Editors.sleep(S.get('sleep', el.dataset.s)));
+    view.querySelectorAll('[data-x]').forEach(el => el.onclick = () => A.Editors.workout(S.get('workouts', el.dataset.x)));
+    view.querySelectorAll('[data-m]').forEach(el => el.onclick = () => A.Editors.med(S.get('meds', el.dataset.m)));
+    UI.$('#saveGoals').onclick = () => { const g = UI.read(UI.$('#goals')); Object.entries(g).forEach(([k, v]) => S.setSetting(k, Number(J.toEn(v)) || 0)); UI.toast('ذخیره شد'); };
+  });
+})(window.App);
+
+</script>
+  <script>/* js/ui/views/chat.js */
+/* گفتگو با منشی. متن گفتگو ذخیره نمی‌شود و با خروج از صفحه پاک می‌شود. */
+(function (A) {
+  const { UI } = A, e = A.esc;
+
+  UI.route('/chat', view => {
+    A.Chat.reset();
+    const bubbles = [];
+    view.innerHTML = `<div class="chat">
+      <div class="row" style="margin:4px 0 6px"><h1 style="flex:1">منشی</h1><button class="btn sm" id="wrap">📋 جمع‌بندی و ثبت</button><button class="btn sm ghost" id="clear">پاک کردن</button></div>
+      <div class="msgs" id="msgs"></div>
+      <div class="composer"><button class="btn mic" id="mic" title="گفتن">🎙</button><label class="btn" title="پیوست عکس">📎<input type="file" id="att" accept="image/*,application/pdf" class="hidden"></label><textarea class="input" id="tx" placeholder="با منشی حرف بزنید…"></textarea><button class="btn gold" id="send">➤</button></div>
+      <div class="muted small" style="text-align:center;margin-top:4px">گفتگو ذخیره نمی‌شود؛ فقط مواردی که تأیید کنید ثبت می‌شوند.</div></div>`;
+    const msgs = UI.$('#msgs'), tx = UI.$('#tx');
+    let pending = [];
+
+    const hello = () => {
+      const avail = A.AI.available();
+      add('ai', avail ? `سلام. ${A.Secretary.briefing()}\nدر خدمتم؛ هر چه درباره‌ی پرونده‌ها، برنامه یا حال و روزتان هست بگویید.` : `Claude الان در دسترس نیست${A.AI.enabled() ? '' : ' (کلید API در تنظیمات وارد نشده است)'}.\nهر چه بنویسید به‌صورت یادداشت ثبت می‌شود و بقیه‌ی بخش‌های برنامه بدون هوش مصنوعی کار می‌کنند.`);
+    };
+    function add(who, text, actions = []) {
+      const div = document.createElement('div');
+      div.className = 'msg ' + (who === 'me' ? 'me' : 'ai'); div.textContent = text;
+      msgs.appendChild(div);
+      if (actions.length) {
+        const box = document.createElement('div'); box.className = 'proposals';
+        box.innerHTML = actions.map((a, i) => `<div class="prop" data-i="${i}"><span class="d"><b>${e(A.Actions.label(a))}</b> ${e(A.Actions.describe(a))}</span><button class="btn sm gold" data-ok>ثبت</button><button class="btn sm ghost" data-no>✕</button></div>`).join('') + (actions.length > 1 ? '<button class="btn sm" data-all style="margin-top:6px">ثبت همه</button>' : '');
+        box.querySelectorAll('.prop').forEach(p => {
+          const a = actions[+p.dataset.i];
+          p.querySelector('[data-ok]').onclick = () => { try { A.Actions.apply(a); p.innerHTML = `<span class="d">✅ ${e(A.Actions.describe(a))}</span>`; } catch (err) { UI.toast(err.message); } };
+          p.querySelector('[data-no]').onclick = () => p.remove();
+        });
+        const all = box.querySelector('[data-all]');
+        if (all) all.onclick = () => { box.querySelectorAll('[data-ok]').forEach(b => b.click()); all.remove(); };
+        msgs.appendChild(box);
+      }
+      msgs.scrollTop = msgs.scrollHeight;
+      bubbles.push(div);
+      return div;
+    }
+    async function send(text) {
+      text = (text || tx.value).trim();
+      if (!text && !pending.length) return;
+      tx.value = '';
+      add('me', text + (pending.length ? ' 📎' : ''));
+      if (!A.AI.available()) {
+        A.Actions.apply({ type: 'add_note', payload: { text, section: UI.section() } });
+        add('ai', 'به‌صورت یادداشت ثبت شد.');
+        return;
+      }
+      const wait = add('ai', '…');
+      try {
+        const r = await A.Chat.send(text, pending); pending = [];
+        wait.remove();
+        add('ai', r.text || 'انجام شد.', r.actions);
+      } catch (err) { wait.textContent = '⚠️ ' + err.message; }
+    }
+
+    UI.$('#send').onclick = () => send();
+    tx.onkeydown = ev => { if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); send(); } };
+    UI.$('#clear').onclick = () => { A.Chat.reset(); msgs.innerHTML = ''; hello(); };
+    UI.$('#wrap').onclick = async () => {
+      if (!A.AI.available() || !A.Chat.messages.length) return UI.toast('گفتگویی برای جمع‌بندی نیست');
+      const wait = add('ai', 'در حال جمع‌بندی…');
+      try { const r = await A.Chat.wrapUp(); wait.remove(); add('ai', r.text, r.actions); } catch (err) { wait.textContent = '⚠️ ' + err.message; }
+    };
+    UI.$('#att').onchange = async ev => {
+      const f = ev.target.files[0]; if (!f) return;
+      const isPdf = f.type === 'application/pdf';
+      const data = (isPdf ? await A.Intake.fileToDataURL(f) : await A.Intake.resizeImage(f)).split(',')[1];
+      pending.push(isPdf ? A.AI.pdfBlock(data) : A.AI.imageBlock(data, 'image/jpeg'));
+      UI.toast('پیوست آماده است؛ پیامتان را بنویسید');
+    };
+    let rec = null;
+    UI.$('#mic').onclick = () => {
+      const mic = UI.$('#mic');
+      if (rec) { rec.stop(); return; }
+      rec = UI.voice((t, final) => { tx.value = t; if (final && t && A.Store.setting('voiceAutoSend', true)) send(t); }, st => { mic.classList.toggle('on', st === 'start'); if (st !== 'start') rec = null; });
+    };
+    hello();
+  });
+})(window.App);
+
+</script>
+  <script>/* js/ui/views/settings.js */
+/* تنظیمات: امنیت، گوگل، Claude، تعطیلات، پشتیبان و ورود اطلاعات از خروجی Claude */
+(function (A) {
+  const { UI } = A, e = A.esc, S = A.Store, J = A.J;
+
+  UI.route('/settings', view => {
+    const holidays = S.setting('holidays', []);
+    const off = S.setting('weeklyOff', [5]);
+    view.innerHTML = `<h1 style="margin:6px 0">تنظیمات</h1>
+    <div class="grid two">
+      <div class="grid">
+        <div class="card"><h2>👤 عمومی</h2>
+          <div class="field"><label>نام شما (برای خطاب منشی)</label><input class="input" id="owner" value="${e(S.setting('ownerName', 'آقای جانکی'))}"></div>
+          <div class="row"><label class="check"><input type="checkbox" id="theme" ${localStorage.getItem('monshi.theme') === 'light' ? 'checked' : ''}> حالت روشن</label></div>
+          <div class="row" style="margin-top:6px"><label class="check"><input type="checkbox" id="auto" ${S.setting('autoApply', true) ? 'checked' : ''}> ثبت خودکار اسناد واضح بدون پرسش</label></div>
+          <div class="row" style="margin-top:6px"><label class="check"><input type="checkbox" id="vas" ${S.setting('voiceAutoSend', true) ? 'checked' : ''}> ارسال خودکار پیام صوتی پس از پایان گفتن</label></div>
+          <div class="field" style="margin-top:8px"><label>قفل خودکار پس از (دقیقه)</label><input class="input" id="lockm" value="${J.toFa(S.setting('autoLock', A.config.autoLockMinutes))}"></div>
+          <button class="btn sm gold" id="saveGen">ذخیره</button></div>
+
+        <div class="card"><h2>🔐 رمز ورود</h2>
+          <div class="field"><input class="input" type="password" id="op" placeholder="رمز فعلی"></div>
+          <div class="cols"><input class="input" type="password" id="np" placeholder="رمز تازه"><input class="input" type="password" id="np2" placeholder="تکرار"></div>
+          <button class="btn sm" id="chpw" style="margin-top:10px">تغییر رمز</button>
+          <p class="muted small">پس از تغییر رمز، در دستگاه‌های دیگر یک بار رمز تازه را وارد کنید.</p></div>
+
+        <div class="card"><h2>🟢 حساب گوگل</h2>
+          <p class="small">${A.Google.email ? 'متصل: ' + e(A.Google.email) : 'متصل نیست'} · آخرین هماهنگی: ${S.setting('lastSync') ? J.format(new Date(S.setting('lastSync')).toISOString().slice(0, 10)) + ' ' + J.toFa(new Date(S.setting('lastSync')).toTimeString().slice(0, 5)) : '—'}</p>
+          <div class="field"><label>شناسه‌ی OAuth (Client ID)</label><input class="input" id="gcid" dir="ltr" value="${e(A.Google.clientId() || '')}"></div>
+          <label class="check"><input type="checkbox" id="calsync" ${A.Calendar.enabled() ? 'checked' : ''}> فرستادن جلسات و مهلت‌ها به Google Calendar</label>
+          <div class="row" style="margin-top:10px"><button class="btn sm gold" id="gconn">اتصال و هماهنگی</button>${A.Google.email ? '<button class="btn sm ghost" id="gout">قطع اتصال</button>' : ''}</div></div>
+
+        <div class="card"><h2>🤖 Claude</h2>
+          <div class="field"><label>کلید API</label><input class="input" id="aikey" type="password" dir="ltr" placeholder="sk-ant-..." value="${e(S.setting('aiKey', ''))}"></div>
+          <div class="field"><label>مدل</label><select class="input" id="aimodel">${A.config.ai.models.map(m => `<option value="${m.id}" ${m.id === A.AI.model() ? 'selected' : ''}>${e(m.label)}</option>`).join('')}</select></div>
+          <label class="check"><input type="checkbox" id="aion" ${S.setting('aiEnabled', true) ? 'checked' : ''}> استفاده از Claude</label>
+          <div class="row" style="margin-top:10px"><button class="btn sm gold" id="aisave">ذخیره</button><button class="btn sm" id="aitest">آزمایش اتصال</button></div>
+          <p class="muted small">کلید رمزنگاری‌شده در دفتر شما نگه داشته می‌شود و فقط مستقیم به Anthropic فرستاده می‌شود.</p></div>
+      </div>
+      <div class="grid">
+        <div class="card"><h2>📅 تعطیلات (برای محاسبه‌ی مهلت‌ها)</h2>
+          <p class="small muted">تعطیلات رسمی خورشیدی خودکار لحاظ می‌شوند. تعطیلات قمری هر سال و تعطیلی‌های ناگهانی را اینجا وارد کنید.</p>
+          <div class="row">${[['6', 'شنبه'], ['4', 'پنجشنبه'], ['5', 'جمعه']].map(([d, l]) => `<label class="check"><input type="checkbox" data-off="${d}" ${off.includes(+d) ? 'checked' : ''}> ${l}</label>`).join('')}</div>
+          <div class="row" style="margin-top:8px"><input class="input" id="hd" placeholder="۱۴۰۵/۰۱/۱۵" style="flex:1"><button class="btn sm" id="addHd">افزودن</button></div>
+          <div class="row" style="margin-top:8px">${holidays.sort().map(h => `<span class="pill">${J.format(h)} <a href="#" data-rmh="${h}">✕</a></span>`).join('') || '<span class="muted small">—</span>'}</div></div>
+
+        <div class="card"><h2>📥 ورود اطلاعات از Claude</h2>
+          <p class="small">در claude.ai از Settings › Privacy › Export data خروجی بگیرید. فایل conversations.json را از داخل zip اینجا بدهید تا اطلاعات پرونده‌ها استخراج شود.</p>
+          <input type="file" id="cexp" accept=".json,application/json" class="input"></div>
+
+        <div class="card"><h2>💾 پشتیبان</h2>
+          <div class="row"><button class="btn sm" id="exp">دریافت فایل پشتیبان</button><label class="btn sm">بازگردانی<input type="file" id="imp" accept=".json" class="hidden"></label></div>
+          <p class="muted small">فایل پشتیبان رمز ندارد؛ آن را در جای امن نگه دارید.</p></div>
+
+        <div class="card"><h2>📱 اپ پایش اندروید</h2>
+          <p class="small">اپ پایش با همین حساب گوگل وارد می‌شود و داده‌ها را در همان پوشه‌ی Drive می‌ریزد. دستگاه‌های متصل:</p>
+          <div class="list">${[...new Set(S.all('usage').map(u => u.device + '|' + (u.model || '')))].map(x => `<div class="item"><div class="body"><div class="t">📱 ${e(x.split('|')[1] || x.split('|')[0])}</div><div class="s">آخرین روز: ${J.format(S.all('usage', u => u.device === x.split('|')[0]).map(u => u.date).sort().pop())}</div></div></div>`).join('') || '<div class="empty">هنوز دستگاهی وصل نشده است.</div>'}</div>
+          <a class="btn sm" style="margin-top:8px" href="intent://monitor#Intent;scheme=monshi;package=ir.janaki.monshi.monitor;end">📱 باز کردن اپ پایش</a></div>
+
+        <div class="card"><h2>⚠️ خطرناک</h2><button class="btn sm ghost" id="wipe" style="color:var(--danger)">پاک کردن اطلاعات همین دستگاه</button><p class="muted small">اطلاعات Drive دست نمی‌خورد.</p></div>
+      </div>
+    </div>`;
+    const $ = UI.$;
+    $('#saveGen').onclick = () => {
+      S.setSetting('ownerName', $('#owner').value.trim());
+      S.setSetting('autoApply', $('#auto').checked); S.setSetting('voiceAutoSend', $('#vas').checked);
+      S.setSetting('autoLock', Number(J.toEn($('#lockm').value)) || 15);
+      localStorage.setItem('monshi.theme', $('#theme').checked ? 'light' : 'dark'); document.documentElement.dataset.theme = $('#theme').checked ? 'light' : 'dark';
+      UI.toast('ذخیره شد');
+    };
+    $('#chpw').onclick = async () => {
+      if ($('#np').value.length < 6) return UI.toast('رمز تازه کوتاه است');
+      if ($('#np').value !== $('#np2').value) return UI.toast('دو رمز یکسان نیستند');
+      try { await S.changePassword($('#op').value, $('#np').value); UI.toast('رمز تغییر کرد'); A.Sync.run(); } catch (err) { UI.toast('رمز فعلی نادرست است'); }
+    };
+    $('#gconn').onclick = async () => {
+      const id = $('#gcid').value.trim(); if (id) { S.setSetting('googleClientId', id); localStorage.setItem('monshi.gcid', id); }
+      S.setSetting('calendarSync', $('#calsync').checked);
+      try { await A.Google.signIn(true); await A.Sync.run({ interactive: true }); UI.toast(A.Sync.status === 'ok' ? 'متصل و هماهنگ شد' : 'اتصال برقرار شد اما هماهنگ‌سازی خطا داشت'); UI.refresh(); }
+      catch (err) { UI.toast(err.message === 'wrong-account' ? `فقط ${A.config.allowedEmail} مجاز است` : 'خطا: ' + err.message, 4000); }
+    };
+    const go = $('#gout'); if (go) go.onclick = () => { A.Google.signOut(); UI.refresh(); };
+    $('#calsync').onchange = ev => S.setSetting('calendarSync', ev.target.checked);
+    $('#aisave').onclick = () => { S.setSetting('aiKey', $('#aikey').value.trim()); S.setSetting('aiModel', $('#aimodel').value); S.setSetting('aiEnabled', $('#aion').checked); A.AI.reachable = null; UI.toast('ذخیره شد'); };
+    $('#aitest').onclick = async () => { $('#aisave').click(); try { await A.AI.test(); UI.toast('✅ Claude در دسترس است'); } catch (err) { UI.toast('⚠️ ' + err.message, 4000); } };
+    view.querySelectorAll('[data-off]').forEach(cb => cb.onchange = () => S.setSetting('weeklyOff', [...view.querySelectorAll('[data-off]:checked')].map(x => +x.dataset.off)));
+    $('#addHd').onclick = () => { const iso = J.parse($('#hd').value); if (!iso) return UI.toast('تاریخ نامعتبر'); S.setSetting('holidays', [...new Set([...holidays, iso])]); UI.refresh(); };
+    view.querySelectorAll('[data-rmh]').forEach(a => a.onclick = ev => { ev.preventDefault(); S.setSetting('holidays', holidays.filter(h => h !== a.dataset.rmh)); UI.refresh(); });
+    $('#exp').onclick = () => { const blob = new Blob([S.exportPlain()], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `monshi-backup-${J.today()}.json`; a.click(); };
+    $('#imp').onchange = async ev => { const f = ev.target.files[0]; if (!f) return; try { const n = S.importPlain(await f.text()); UI.toast(`${J.toFa(n)} رکورد بازگردانی شد`); UI.refresh(); } catch (err) { UI.toast('فایل نامعتبر است'); } };
+    $('#wipe').onclick = async () => { if (await UI.confirm('همه‌ی اطلاعات این دستگاه پاک شود؟ اگر به گوگل وصل نیستید، اطلاعات از دست می‌رود.')) { await S.wipe(); location.reload(); } };
+    $('#cexp').onchange = async ev => { const f = ev.target.files[0]; if (f) A.Views.importClaude(JSON.parse(await f.text())); };
+  });
+
+  // ورود اطلاعات از گفتگوهای Claude
+  A.Views.importClaude = json => {
+    if (!A.AI.available()) return UI.toast('برای استخراج، اتصال به Claude لازم است');
+    const convs = A.Chat.parseExport(json);
+    const legal = convs.filter(c => c.legal);
+    UI.sheet('ورود از گفتگوهای Claude', `<p class="small">${J.toFa(convs.length)} گفتگو پیدا شد که ${J.toFa(legal.length)} مورد به کار وکالت مربوط است. گفتگوها را انتخاب کنید:</p>
+      <div class="list" style="max-height:40vh;overflow:auto">${legal.map((c, i) => `<label class="item"><input type="checkbox" data-c="${i}" checked><div class="body"><div class="t">${e(c.title)}</div><div class="s">${c.date ? J.format(c.date.slice(0, 10)) : ''} · ${J.toFa(Math.round(c.text.length / 1000))} هزار نویسه</div></div></label>`).join('')}</div>
+      <div class="row" style="margin-top:10px"><button class="btn gold" id="run">استخراج</button><span class="small muted" id="pg"></span></div><div id="res"></div>`, {
+      wide: true,
+      onMount: el => {
+        el.querySelector('#run').onclick = async () => {
+          const chosen = legal.filter((c, i) => el.querySelector(`[data-c="${i}"]`).checked);
+          el.querySelector('#run').disabled = true;
+          const all = [];
+          for (let i = 0; i < chosen.length; i++) {
+            el.querySelector('#pg').textContent = `${J.toFa(i + 1)} از ${J.toFa(chosen.length)}: ${chosen[i].title}`;
+            try { (await A.Chat.extractFromConversation(chosen[i].title, chosen[i].text)).forEach(a => all.push(a)); } catch (err) { console.warn(err); }
+          }
+          // پرونده‌ها اول ثبت شوند
+          all.sort((a, b) => (a.type === 'add_case' ? 0 : 1) - (b.type === 'add_case' ? 0 : 1));
+          el.querySelector('#pg').textContent = `${J.toFa(all.length)} مورد استخراج شد.`;
+          el.querySelector('#res').innerHTML = all.map((a, i) => `<label class="prop"><input type="checkbox" data-a="${i}" checked><span class="d"><b>${e(A.Actions.label(a))}</b> ${e(A.Actions.describe(a))}</span></label>`).join('') + (all.length ? '<button class="btn gold" id="apply" style="margin-top:10px">ثبت موارد انتخاب‌شده</button>' : '');
+          const ap = el.querySelector('#apply');
+          if (ap) ap.onclick = () => { const sel = all.filter((a, i) => el.querySelector(`[data-a="${i}"]`).checked); const r = A.Actions.applyAll(sel); UI.toast(`${J.toFa(r.done.length)} مورد ثبت شد${r.failed.length ? '، ' + J.toFa(r.failed.length) + ' مورد خطا' : ''}`, 4000); ap.remove(); };
+        };
+      }
+    });
+  };
+})(window.App);
+
+</script>
+  <script>/* js/main.js */
+/* راه‌اندازی برنامه */
+(function (A) {
+  const { UI } = A;
+  document.documentElement.dataset.theme = localStorage.getItem('monshi.theme') || 'dark';
+
+  UI.refresh = () => { UI.render(); A.Shell.markNav(); };
+
+  A.on('unlocked', () => {
+    A.Shell.frame();
+    UI.render();
+    A.Shell.markNav();
+    startAutoLock();
+  });
+  A.on('locked', () => { A.Google.token = null; A.Shell.lockScreen(); });
+  A.on('routed', () => A.Shell.markNav());
+  window.addEventListener('hashchange', () => UI.render());
+
+  // اگر رمز در دستگاه دیگر عوض شده باشد
+  A.on('sync-password-mismatch', pack => {
+    UI.sheet('رمز تازه', `<p class="small">رمز ورود در دستگاه دیگری تغییر کرده است. رمز تازه را وارد کنید تا اطلاعات هماهنگ شود.</p><input class="input" type="password" id="pw"><button class="btn gold" id="ok" style="margin-top:10px">تأیید</button>`, {
+      onMount: (el, close) => el.querySelector('#ok').onclick = async () => {
+        try { const key = await A.Crypto.deriveKey(el.querySelector('#pw').value, pack.salt); const data = await A.Crypto.open(pack, key); A.Store.key = key; A.Store.salt = pack.salt; A.Store.merge(data); await A.Store.persistNow(); close(); UI.toast('هماهنگ شد'); }
+        catch (e) { UI.toast('رمز نادرست است'); }
+      }
+    });
+  });
+
+  // قفل خودکار پس از بی‌کاری
+  let idleTimer;
+  function startAutoLock() {
+    const reset = () => {
+      clearTimeout(idleTimer);
+      const m = A.Store.unlocked ? A.Store.setting('autoLock', A.config.autoLockMinutes) : 0;
+      if (m) idleTimer = setTimeout(() => A.Store.unlocked && A.Store.lock(), m * 60000);
+    };
+    ['click', 'keydown', 'touchstart', 'scroll'].forEach(ev => document.addEventListener(ev, reset, { passive: true }));
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { reset(); if (A.Store.unlocked) UI.refresh(); } });
+    reset();
+  }
+
+  // دریافت فایل از «اشتراک‌گذاری» اندروید (Share Target)
+  async function sharedFiles() {
+    if (!location.search.includes('share=1') || !('caches' in window)) return [];
+    const c = await caches.open('monshi-share'); const keys = await c.keys(); const files = [];
+    for (const k of keys) { const r = await c.match(k); const b = await r.blob(); files.push(new File([b], 'shared', { type: b.type })); await c.delete(k); }
+    history.replaceState(null, '', location.pathname + location.hash);
+    return files;
+  }
+
+  window.addEventListener('DOMContentLoaded', async () => {
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+    A.Sync.start();
+    // پیوند از اپ پایش: #/personal و …
+    const pendingShare = await sharedFiles();
+    if (pendingShare.length) A.on('unlocked', () => setTimeout(() => A.Shell.processFiles(pendingShare), 300));
+    A.Shell.lockScreen();
+  });
+})(window.App);
+
+</script>
+</body>
+</html>
