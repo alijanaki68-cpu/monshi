@@ -196,7 +196,7 @@ textarea.input { min-height: 90px; resize: vertical; }
    هر ماژول خود را در App ثبت می‌کند تا افزودن یا جایگزینی ماژول‌ها بدون دست زدن به بقیه ممکن باشد. */
 window.App = window.App || {};
 (function (A) {
-  A.version = '1.0.0';
+  A.version = '1.0.1';
   const listeners = {};
   A.on = (ev, fn) => { (listeners[ev] = listeners[ev] || []).push(fn); return () => A.off(ev, fn); };
   A.off = (ev, fn) => { listeners[ev] = (listeners[ev] || []).filter(f => f !== fn); };
@@ -1825,6 +1825,7 @@ ${A.Actions.schemaForAI()}
           <div class="seg" id="seg"><button data-s="legal">وکالتی</button><button data-s="personal" class="p">شخصی</button></div>
           <div class="spacer"></div>
           <button class="iconbtn" id="syncBtn" title="هماهنگ‌سازی"><span class="sync-dot" id="syncDot"></span></button>
+          <button class="iconbtn" id="setBtn" title="تنظیمات">⚙️</button>
           <button class="iconbtn" id="lockBtn" title="قفل">🔒</button>
         </header>
         <main id="view"></main>
@@ -1832,6 +1833,7 @@ ${A.Actions.schemaForAI()}
       <nav class="bottomnav"><div class="in" id="nav"></div></nav>`;
       $('#seg').onclick = ev => { const s = ev.target.dataset.s; if (!s) return; UI.setSection(s); UI.go('/' + s); this.nav(); };
       $('#lockBtn').onclick = () => A.Store.lock();
+      $('#setBtn').onclick = () => UI.go('/settings');
       $('#syncBtn').onclick = () => A.Sync.run({ interactive: true }).then(() => UI.toast(A.Sync.status === 'ok' ? 'هماهنگ شد' : A.Google.configured() ? 'هماهنگ‌سازی انجام نشد' : 'گوگل در تنظیمات وصل نشده است'));
       A.on('sync', s => { const d = $('#syncDot'); if (d) d.className = 'sync-dot ' + (s === 'ok' ? 'ok' : s === 'running' ? 'running' : s.startsWith('error') ? 'err' : ''); });
       this.nav();
