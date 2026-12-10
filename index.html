@@ -196,7 +196,7 @@ textarea.input { min-height: 90px; resize: vertical; }
    هر ماژول خود را در App ثبت می‌کند تا افزودن یا جایگزینی ماژول‌ها بدون دست زدن به بقیه ممکن باشد. */
 window.App = window.App || {};
 (function (A) {
-  A.version = '1.0.1';
+  A.version = '1.0.2';
   const listeners = {};
   A.on = (ev, fn) => { (listeners[ev] = listeners[ev] || []).push(fn); return () => A.off(ev, fn); };
   A.off = (ev, fn) => { listeners[ev] = (listeners[ev] || []).filter(f => f !== fn); };
@@ -2615,7 +2615,7 @@ ${A.Actions.schemaForAI()}
           <input type="file" id="cexp" accept=".json,application/json" class="input"></div>
 
         <div class="card"><h2>💾 پشتیبان</h2>
-          <div class="row"><button class="btn sm" id="exp">دریافت فایل پشتیبان</button><label class="btn sm">بازگردانی<input type="file" id="imp" accept=".json" class="hidden"></label></div>
+          <div class="row"><button class="btn sm" id="exp">دریافت فایل پشتیبان</button><label class="btn sm">بازگردانی<input type="file" id="imp" accept=".json,.txt,application/json,text/plain" class="hidden"></label></div>
           <p class="muted small">فایل پشتیبان رمز ندارد؛ آن را در جای امن نگه دارید.</p></div>
 
         <div class="card"><h2>📱 اپ پایش اندروید</h2>
@@ -2653,10 +2653,34 @@ ${A.Actions.schemaForAI()}
     $('#addHd').onclick = () => { const iso = J.parse($('#hd').value); if (!iso) return UI.toast('تاریخ نامعتبر'); S.setSetting('holidays', [...new Set([...holidays, iso])]); UI.refresh(); };
     view.querySelectorAll('[data-rmh]').forEach(a => a.onclick = ev => { ev.preventDefault(); S.setSetting('holidays', holidays.filter(h => h !== a.dataset.rmh)); UI.refresh(); });
     $('#exp').onclick = () => { const blob = new Blob([S.exportPlain()], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `monshi-backup-${J.today()}.json`; a.click(); };
-    $('#imp').onchange = async ev => { const f = ev.target.files[0]; if (!f) return; try { const n = S.importPlain(await f.text()); UI.toast(`${J.toFa(n)} رکورد بازگردانی شد`); UI.refresh(); } catch (err) { UI.toast('فایل نامعتبر است'); } };
+    $('#imp').onchange = async ev => {
+      const f = ev.target.files[0]; if (!f) return;
+      try {
+        const txt = (await f.text()).replace(/^\uFEFF/, '').replace(/^[\s\S]*?(?=[\[{])/, '').replace(/```\s*$/, '');
+        const o = JSON.parse(txt);
+        const acts = Array.isArray(o) ? o : Array.isArray(o.actions) ? o.actions : null;
+        if (acts) return A.Views.importActions(acts);
+        const n = S.importPlain(txt); UI.toast(`${J.toFa(n)} رکورد بازگردانی شد`); UI.refresh();
+      } catch (err) { UI.toast('فایل نامعتبر است: ' + err.message, 4000); }
+    };
     $('#wipe').onclick = async () => { if (await UI.confirm('همه‌ی اطلاعات این دستگاه پاک شود؟ اگر به گوگل وصل نیستید، اطلاعات از دست می‌رود.')) { await S.wipe(); location.reload(); } };
     $('#cexp').onchange = async ev => { const f = ev.target.files[0]; if (f) A.Views.importClaude(JSON.parse(await f.text())); };
   });
+
+  // ورود فهرست اقدام‌ها (خروجی پرامپت استخراج در claude.ai)
+  A.Views.importActions = list => {
+    const acts = list.filter(a => a && A.Actions.TYPES[a.type]).sort((a, b) => (a.type === 'add_case' ? 0 : a.type === 'add_client' ? 1 : 2) - (b.type === 'add_case' ? 0 : b.type === 'add_client' ? 1 : 2));
+    UI.sheet('ورود اطلاعات', `<p class="small">${J.toFa(acts.length)} مورد در فایل پیدا شد. موارد را مرور و تأیید کنید.</p>
+      <div style="max-height:55vh;overflow:auto">${acts.map((a, i) => `<label class="prop"><input type="checkbox" data-a="${i}" checked><span class="d"><b>${e(A.Actions.label(a))}</b> ${e(A.Actions.describe(a))}</span></label>`).join('')}</div>
+      <div class="row" style="margin-top:10px"><button class="btn gold" id="ok">ثبت همه‌ی موارد انتخاب‌شده</button></div>`, {
+      wide: true,
+      onMount: (el, close) => el.querySelector('#ok').onclick = () => {
+        const sel = acts.filter((a, i) => el.querySelector(`[data-a="${i}"]`).checked);
+        const r = A.Actions.applyAll(sel); close();
+        UI.toast(`${J.toFa(r.done.length)} مورد ثبت شد${r.failed.length ? '، ' + J.toFa(r.failed.length) + ' مورد خطا: ' + r.failed[0].e : ''}`, 5000); UI.refresh();
+      }
+    });
+  };
 
   // ورود اطلاعات از گفتگوهای Claude
   A.Views.importClaude = json => {
