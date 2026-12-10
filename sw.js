@@ -1,5 +1,5 @@
 /* سرویس‌ورکر: اجرای بی‌اینترنت و دریافت عکس از منوی «اشتراک‌گذاری» گوشی */
-const VERSION = 'monshi-flat-v1.0.1';
+const VERSION = 'monshi-flat-v1.0.2';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
